@@ -1,0 +1,130 @@
+# Sources and selection rules of the held-out test corpus (v0). `python -m bakeoff.corpus` reads this
+# file, downloads the pinned files (checked by sha256), selects the documents and writes
+# corpus/manifest.jsonl, corpus/stats.json and corpus/heldout_paragraphs.sha256 (committed) plus
+# corpus/data/<domain>.jsonl with the text (not committed).
+#
+# Never train a tokenizer or model on these documents (brief rule 5): exclude them by the hashes above.
+#
+# register: the source's ID in Leonard's source register (rai-data-sources/data-sources.csv).
+
+version: 1
+
+mojibake:
+  # In domains with drop_mojibake (web text), documents with at least this many mojibake markers
+  # are dropped and counted in stats.json:
+  # Romanian ISO-8859-2 text read as Latin-1 ("informeazã", "ºtiinþã", "Þara") or UTF-8 read as
+  # cp1252 ("È™", "Äƒ"). One or two markers are usually foreign names ("São", "Canhão"), so kept.
+  # Not applied to Wikipedia and Wikisource: edited text, where the only hits are real Icelandic
+  # names ("Alþingi") and Aromanian spelling ("Armãnjlor").
+  min_markers: 3
+
+sources:
+  wikipedia:
+    repo: wikimedia/wikipedia
+    revision: b04c8d1ceb2f5cd4588862100d08de323dccfbaa
+    files:
+      20231101.ro/train-00000-of-00002.parquet: 3caae45c692dfa9b205225d2700ab756922700e522c9824aefeb43a075ce653a
+      20231101.ro/train-00001-of-00002.parquet: c8ee8de1caeac0abd6895db203c740fec4e699f54a3734239a4ec23bceaad565
+    name: wikimedia/wikipedia 20231101.ro
+    register: RAI-DS-005
+    licence: CC BY-SA 4.0 (revisions before June 2023 also CC BY-SA 3.0); GFDL
+    retrieved_at: "2023-11-01"
+
+  wikisource:
+    repo: wikimedia/wikisource
+    revision: f31a033f5f3d2107b3e864e578710df104a00baa
+    files:
+      20231201.ro/train-00000-of-00001.parquet: eb52fd71543a52bd0f90f2be18354ae09f8cef441e6d9affb5dc75127d693a40
+    name: wikimedia/wikisource 20231201.ro
+    register: RAI-DS-009
+    licence: Wikisource transcription CC BY-SA 4.0 / 3.0; works hosted as public domain or free
+    retrieved_at: "2023-12-01"
+
+  fineweb2:
+    # The Romanian test split: held out of FineWeb-2's own train split, so tokenizers trained on
+    # FineWeb-2 have not seen it. Common Crawl respects robots.txt; nothing is crawled here.
+    repo: HuggingFaceFW/fineweb-2
+    revision: af9c13333eb981300149d5ca60a8e9d659b276b9
+    files:
+      data/ron_Latn/test/000_00000.parquet: 60401c344d627f037349ad66539185d9146106fcc9025c6c70491fbb4b2588dd
+    name: HuggingFaceFW/fineweb-2 ron_Latn test
+    register: RAI-DS-001
+    licence: ODC-By 1.0 (FineWeb-2) and Common Crawl terms; article text belongs to its publishers, not redistributed
+    retrieved_at: date   # the crawl date of each page
+
+# Domains, in report order. method pax: pax-k/rai's held-out rule (tokenizer_sample.select_heldout
+# at commit e602026), reproducing his eval/tokenizer set from the same files: documents whose
+# stable hash of "<domain>:<id>" is below `fraction`, taken in hash order until `max_chars`
+# characters of normalised text (the last one whole). method web: FineWeb-2 pages chosen by site,
+# taken in the same hash order, no site above `max_site_share` of max_chars.
+domains:
+  wiki:
+    source: wikipedia
+    method: pax
+    fraction: 0.02
+    max_chars: 5000000
+
+  books:
+    source: wikisource
+    method: pax
+    fraction: 0.02
+    max_chars: 5000000
+    exclude_title: &legislation '^(Constitu[țţ]ia (Rom[âa]niei \(\d{4}\)|Republicii )|Legea (nr\. ?\d|cu privire la |cet[ăa][țţ]eniei |presei )|Lege (pentru|privind) |Regulamentul (Camerei|legii) |Codul (penal|silvic) |Tratatul |TRATATUL |Acordul Averescu|Conven[țţ]ie (cu privire la|de armisti[țţ]iu)|Carta Organiza[țţ]iei Na[țţ]iunilor Unite|Decretul (No\.|nr\.) ?\d|[ÎI]nalt ([dD]ecret|ordin de zi) nr\. ?\d|Hot[ăa]r[âa]rea CFSN |Ordonan[țţ]a de urgen[țţ][ăa] |Capitula[țţ]ia din \d)'
+
+  legal:
+    # Stand-in until Leonard and G6 settle an institutional source (RAI-DS-006): legislation pages
+    # of Romanian Wikisource, mostly EU treaties, annexes of a 1968 law and historical laws.
+    label: legal (Wikisource stand-in)
+    source: wikisource
+    method: pax
+    fraction: 1.0
+    max_chars: 5000000
+    title: *legislation
+    licence: Not subject to copyright (Law 8/1996 art. 9); Wikisource transcription CC BY-SA 4.0 / 3.0
+
+  news:
+    # Romanian and Moldovan news sites: national, business, regional and sports news. Celebrity
+    # tabloids and lifestyle magazines are left out. A site matches with its subdomains. Edit in a PR.
+    source: fineweb2
+    method: web
+    drop_mojibake: true
+    max_chars: 1000000
+    max_site_share: 0.05
+    sites: [
+      # national
+      adevarul.ro, agerpres.ro, antena3.ro, b1.ro, b1tv.ro, capital.ro, cotidianul.ro, dcnews.ro,
+      digi24.ro, edupedu.ro, europalibera.org, evz.ro, g4media.ro, gandul.info, gandul.ro, hotnews.ro,
+      jurnalul.ro, libertatea.ro, mediafax.ro, news.ro, observatornews.ro, pressone.ro, realitatea.net,
+      recorder.ro, rfi.ro, romanialibera.ro, romaniatv.net, spotmedia.ro, stirilekanald.ro,
+      stiripesurse.ro, stirileprotv.ro, tvrinfo.ro, ziare.com,
+      # business
+      bursa.ro, business24.ro, economedia.ro, economica.net, financiarul.ro, manager.ro, profit.ro,
+      startupcafe.ro, wall-street.ro, zf.ro,
+      # regional
+      bihon.ro, bzi.ro, cugetliber.ro, ebihoreanul.ro, gazetadesud.ro, informatia-zilei.ro, monitorulcj.ro,
+      monitorulsv.ro, newsbucovina.ro, opiniatimisoarei.ro, replicaonline.ro, stiridecluj.ro, tion.ro,
+      ziaruldeiasi.ro, ziaruldevrancea.ro, ziuaconstanta.ro,
+      # Republic of Moldova
+      agora.md, deschide.md, diez.md, ipn.md, jurnal.md, moldpres.md, noi.md, protv.md, publika.md,
+      realitatea.md, stiri.md, timpul.md, tv8.md, unimedia.info, zdg.md,
+      # sports
+      digisport.ro, gsp.ro, prosport.ro, sport.ro,
+    ]
+
+  forums:
+    # Forum and Q&A pages: a forum-like address (forum./comunitate. host, /forum/, viewtopic.php,
+    # showthread.php, /topic/, /thread/, /intrebari/, /discutii/) or a listed community site;
+    # minus spam farms (.info hosts) and pages that only look like forums.
+    label: forums / informal
+    source: fineweb2
+    method: web
+    drop_mojibake: true
+    max_chars: 1000000
+    max_site_share: 0.15
+    url_pattern: '(^|\.)(forum|comunitate)\.|/forums?/|viewtopic\.php|showthread\.php|/topic/|/thread/|/intrebari?/|/discutii/'
+    sites: [tpu.ro]
+    # forum.md is a news portal; the rest are spam, a terms page, a help page, an article and a copied
+    # novel that only have forum-like addresses (checked by hand on the 2026-12-30 build).
+    exclude_sites: [csdrog.com, dannycollegajim.com, elegantfm.ro, forum.md, ro.greataupair.com,
+                    support.microsoft.com, vice.com]
+    exclude_site_pattern: '\.info$'

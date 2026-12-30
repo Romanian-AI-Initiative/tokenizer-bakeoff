@@ -3,7 +3,7 @@ PYTHON ?= python3.12
 VENV   ?= .venv
 BIN    := $(VENV)/bin
 
-.PHONY: help install lock lint format test registry verify-registry check clean
+.PHONY: help install lock lint format test registry verify-registry corpus corpus-check check clean
 
 help:
 	@echo "make install  create $(VENV) with the pinned versions (requirements.lock)"
@@ -13,6 +13,8 @@ help:
 	@echo "make test     pytest"
 	@echo "make registry validate tokenizers.yaml (no network)"
 	@echo "make verify-registry  check every entry on the Hub and load the ready ones (downloads tokenizer files)"
+	@echo "make corpus   build the test corpus from the pinned sources (downloads ~620 MB once)"
+	@echo "make corpus-check  rebuild the corpus elsewhere and fail if a committed file would change"
 	@echo "make check    lint + test + registry (what CI runs)"
 
 $(BIN)/python:
@@ -43,6 +45,12 @@ registry:
 
 verify-registry:
 	$(BIN)/python -m bakeoff.registry --verify
+
+corpus:
+	$(BIN)/python -m bakeoff.corpus
+
+corpus-check:
+	$(BIN)/python -m bakeoff.corpus --check
 
 check: lint test registry
 

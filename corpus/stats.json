@@ -1,0 +1,66 @@
+{
+  "definitions": {
+    "mojibake": "at least 3 sequences of Romanian decoded with the wrong code page",
+    "paragraph": "a normalised, stripped line of at least 40 characters",
+    "without_diacritics": "at least 500 letters and no ă â î ș ț (cedilla forms counted)"
+  },
+  "domains": {
+    "books": {
+      "bytes": 2163009,
+      "chars": 2009651,
+      "docs": 235,
+      "docs_with_cedilla": 0,
+      "docs_without_diacritics": 0,
+      "label": "books",
+      "mojibake_dropped": 0
+    },
+    "forums": {
+      "bytes": 790653,
+      "chars": 780532,
+      "docs": 325,
+      "docs_with_cedilla": 105,
+      "docs_without_diacritics": 90,
+      "label": "forums / informal",
+      "mojibake_dropped": 1,
+      "sites": 99
+    },
+    "legal": {
+      "bytes": 4252553,
+      "chars": 4075814,
+      "docs": 132,
+      "docs_with_cedilla": 0,
+      "docs_without_diacritics": 0,
+      "label": "legal (Wikisource stand-in)",
+      "mojibake_dropped": 0
+    },
+    "news": {
+      "bytes": 1040998,
+      "chars": 1000424,
+      "docs": 355,
+      "docs_with_cedilla": 179,
+      "docs_without_diacritics": 77,
+      "label": "news",
+      "mojibake_dropped": 0,
+      "sites": 91
+    },
+    "wiki": {
+      "bytes": 5254853,
+      "chars": 5021630,
+      "docs": 2759,
+      "docs_with_cedilla": 5,
+      "docs_without_diacritics": 10,
+      "label": "wiki",
+      "mojibake_dropped": 0
+    }
+  },
+  "sources": {
+    "fineweb2": {
+      "docs": 45783,
+      "docs_with_cedilla": 17055,
+      "long_docs": 40022,
+      "long_docs_without_diacritics": 8425,
+      "mojibake_any_marker": 331,
+      "mojibake_dropped_rule": 177
+    }
+  }
+}

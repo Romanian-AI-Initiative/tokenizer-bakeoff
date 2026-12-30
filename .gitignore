@@ -17,6 +17,7 @@ htmlcov/
 # Downloaded or rebuilt data: never committed (see corpus/manifest.jsonl for what is)
 .cache/
 corpus/raw/
+corpus/data/
 artifacts/
 
 # OS / editors

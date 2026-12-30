@@ -2,7 +2,7 @@
 
 Shared Romanian test corpus and harness for comparing tokenizers on the same data: chars/token, fertility, diacritic handling, RO/EN parity and bits per byte. Part of the Romanian AI Initiative (RAI), working group G2 (data and tokenizer); results go to G1 (model and pre-training).
 
-> **Status:** M0 (scaffold, adapters, registry) done; M1 (corpus) next. No results yet.
+> **Status:** M0 (scaffold, adapters, registry) done. M1: corpus v0 built (five domains); FLORES-200 waits for a Hugging Face token. M2 (metrics) next. No results yet.
 
 ## Why
 
@@ -45,6 +45,28 @@ The `cedilla` and `stripped` corpus variants are generated from the normalised t
 - **Held out.** The test corpus is never used to train any tokenizer or model in RAI. SHA-256 hashes of every document and normalised paragraph are published so data pipelines can exclude them.
 - **Licensed.** Every document records its source, source ID and licence. Text whose licence doesn't allow redistribution is not committed: the repo holds a manifest (source, ID, hash, stats) and a script that rebuilds the text.
 
+## The corpus (v0)
+
+[`corpus/sources.yaml`](corpus/sources.yaml) pins every source file (Hub revision and sha256) and the selection rules; `make corpus` rebuilds the same documents byte for byte. No text is committed yet: news and forum pages belong to their publishers, and whether Wikipedia's share-alike clause binds the corpus is open with G6. What is committed:
+
+- [`corpus/manifest.jsonl`](corpus/manifest.jsonl): one line per document with source, source ID, URL, licence, register ID, crawl or dump date, sizes, diacritic rate, cedilla flag and the SHA-256 of the raw and normalised text.
+- [`corpus/heldout_paragraphs.sha256`](corpus/heldout_paragraphs.sha256): SHA-256 of every normalised paragraph of 40+ characters, so RAI's data pipeline and SFT toolkit can exclude them.
+- [`corpus/stats.json`](corpus/stats.json): counts per domain and for the whole FineWeb-2 test split.
+
+| Domain | Docs | Characters | Source | Selection |
+| --- | --: | --: | --- | --- |
+| wiki | 2,759 | 5.0M | Wikipedia dump 2023-11-01 | pax's held-out set, same documents |
+| books | 235 | 2.0M | Wikisource dump 2023-12-01 | pax's held-out set, same documents |
+| legal (Wikisource stand-in) | 132 | 4.1M | Wikisource legislation pages | pax's held-out set, same documents |
+| news | 355 | 1.0M | FineWeb-2 Romanian test split | 78 listed news sites (91 hosts present), at most 5% per host |
+| forums / informal | 325 | 0.8M | FineWeb-2 Romanian test split | forum-like URLs plus tpu.ro, minus spam; at most 15% per host |
+
+- **wiki, books, legal** reproduce pax's held-out set: his selection rule on the same dump files (same sha256), so the same IDs, and normalising our text gives his text byte for byte for all 3,126 documents. The difference is that the raw text is kept, so the `original` variant has the cedillas as typed (only 5 Wikipedia articles have any). pax's tokenizers were trained with these documents excluded.
+- **news and forums** come from FineWeb-2's Romanian test split, which FineWeb-2 keeps out of its own training split. Sites are matched with their subdomains; the site lists are in `sources.yaml` for G2 to edit. Nothing is crawled here.
+- **Mojibake** (Romanian read with the wrong code page, e.g. "informeazã", "ºtiinþã", "È™i") is dropped from the web domains and counted: 1 forum page. It isn't applied to Wikipedia and Wikisource, where the only hits are real Icelandic names and Aromanian spelling.
+- **In the whole FineWeb-2 test split** (45,783 pages): 37% contain cedilla letters, 21% of pages with 500+ letters have no Romanian diacritics at all, and 0.4% are mojibake by the rule above. In the selected domains, news pages are 50% with cedillas and 22% without diacritics; forum pages 32% and 28%.
+- **Not yet in:** FLORES-200 devtest for RO/EN parity (gated on the Hub with automatic approval: needs a token) and karina's linguistic set.
+
 ## Quick start
 
 Requires Python 3.11+. Published results use Python 3.12 with the exact versions in `requirements.lock`.
@@ -53,6 +75,8 @@ Requires Python 3.11+. Published results use Python 3.12 with the exact versions
 make install          # .venv with pinned versions
 make check            # ruff + pytest + registry check (what CI runs)
 make verify-registry  # check every candidate on the Hub and load it (downloads tokenizer files, never weights)
+make corpus           # build the test corpus from the pinned sources (downloads ~620 MB once)
+make corpus-check     # rebuild elsewhere and fail if a committed corpus file would change
 ```
 
 ## Adding a tokenizer
@@ -79,8 +103,8 @@ Gated models (Llama 3, Gemma 3, EuroLLM-9B) run only when asked for, with a Hugg
 
 ```
 tokenizers.yaml   # candidate registry (bakeoff/registry.py validates it)
-bakeoff/          # harness: normalize.py, adapters.py, custom/, registry.py (done); metrics, bootstrap, run, report (coming)
-corpus/           # sources.yaml, build.py, variants.py, manifest.jsonl, hashes.txt (M1)
+bakeoff/          # harness: normalize.py, adapters.py, custom/, registry.py, corpus.py (done); metrics, bootstrap, run, report (coming)
+corpus/           # sources.yaml, manifest.jsonl, stats.json, heldout_paragraphs.sha256; data/ is built locally, not committed
 train_ref/        # quick Romanian reference BPE, later SuperBPE (M3)
 proxy/            # Phase 2: proxy models, Slurm and Apptainer for FEP (M4)
 results/          # results/<tokenizer>/<date>.json and summary.md (M2)
@@ -101,8 +125,9 @@ tests/
 
 This harness reuses and builds on earlier RAI work:
 
-- **pax-k/rai** ([repo](https://github.com/pax-k/rai)): the normaliser in `bakeoff/normalize.py` and its property tests are taken from `src/rai/text.py` (Apache-2.0); the tokenizer gate design (paired bootstrap, round-trip and diacritic checks) informs the metrics. See [NOTICE](NOTICE).
+- **pax-k/rai** ([repo](https://github.com/pax-k/rai)): the normaliser in `bakeoff/normalize.py` and its property tests are taken from `src/rai/text.py` (Apache-2.0); the held-out set and its selection rule (`select_heldout`, `stable_fraction`) define the wiki, books and legal domains; the tokenizer gate design (paired bootstrap, round-trip and diacritic checks) informs the metrics. See [NOTICE](NOTICE).
 - **ciprianursu_** ([rai-lab](https://github.com/ursuciprian/rai-lab)): the first 10-tokenizer G2 bake-off, the cedilla audit and the linguistic stress tests.
+- **Leonard Hrihoreanu**: the RAI source register (`rai-data-sources`), whose IDs each source cites.
 - **pixel_core**: FLORES-200 RO/EN parity framing.
 - **Kamvia** ([roen](https://github.com/Kamvia/roen), [rai-lab report](https://github.com/Kamvia/rai-lab/tree/feat/g2-roen-tokenizer/tokenization)): RO–EN tokenizers and benchmark, the clitic-unit code `roen_entity.py` runs, and most of the candidate list.
 - **Neurograf v1** ([arXiv 2610.13134](https://arxiv.org/abs/2610.13134), §3): chars/token methodology and the Romanian byte premium.
