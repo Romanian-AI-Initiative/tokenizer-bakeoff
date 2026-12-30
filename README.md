@@ -57,7 +57,7 @@ make check     # ruff + pytest (what CI runs)
 ## Layout
 
 ```
-bakeoff/          # harness: normalize.py (done), adapters, metrics, bootstrap, run, report (coming)
+bakeoff/          # harness: normalize.py, adapters.py, custom/ (done); metrics, bootstrap, run, report (coming)
 corpus/           # sources.yaml, build.py, variants.py, manifest.jsonl, hashes.txt (M1)
 train_ref/        # quick Romanian reference BPE, later SuperBPE (M3)
 proxy/            # Phase 2: proxy models, Slurm and Apptainer for FEP (M4)
