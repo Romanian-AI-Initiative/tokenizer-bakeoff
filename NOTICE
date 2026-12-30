@@ -1,0 +1,16 @@
+tokenizer-bakeoff
+Copyright 2026-2027 Romanian AI Initiative contributors
+
+Source code in this repository is licensed under the Apache License, Version 2.0
+(see LICENSE). Corpus text and manifests carry their own licences, recorded per
+document in corpus/manifest.jsonl.
+
+--------------------------------------------------------------------------------
+Third-party code
+--------------------------------------------------------------------------------
+
+bakeoff/normalize.py: `normalize` and `_fix_stray_cedillas`, and the property
+tests in tests/test_normalize.py, are taken from pax-k/rai
+(https://github.com/pax-k/rai, src/rai/text.py and
+tests/test_properties_normalize.py), Copyright 2026-2027 rai contributors,
+licensed under the Apache License, Version 2.0.

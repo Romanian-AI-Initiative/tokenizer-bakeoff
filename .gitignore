@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tools
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Downloaded or rebuilt data: never committed (see corpus/manifest.jsonl for what is)
+.cache/
+corpus/raw/
+artifacts/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

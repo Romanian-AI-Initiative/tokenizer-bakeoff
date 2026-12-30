@@ -1,0 +1,48 @@
+[project]
+name = "tokenizer-bakeoff"
+version = "0.0.1"
+description = "Shared Romanian test corpus and harness for comparing tokenizers on the same data (Romanian AI Initiative, G2)."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+# Minimum versions here; the exact versions every published result was computed with are
+# pinned in requirements.lock and recorded in each results/*.json file.
+dependencies = [
+    "huggingface-hub>=1.0",
+    "pyyaml>=6.0",
+    "sentencepiece>=0.2.0",
+    "tiktoken>=0.9",
+    "tokenizers>=0.22",
+    "transformers>=4.56",
+]
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis>=6.100",
+    "pytest>=8.0",
+    "ruff>=0.12",
+]
+
+[project.urls]
+Repository = "https://github.com/Romanian-AI-Initiative/tokenizer-bakeoff"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bakeoff"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+# The Romanian test strings contain characters ruff calls "ambiguous" (ș, ț, „, ”).
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
