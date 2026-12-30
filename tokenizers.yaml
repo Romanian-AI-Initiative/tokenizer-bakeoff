@@ -128,13 +128,197 @@ tokenizers:
     homepage: https://github.com/Kamvia/roen
     notes: Text-only roen (ro 70% / en 30%), same vocabulary size as rai-bpe-128k.
 
-  - name: roen-hybrid-unigram
+  - name: roen-code-math-96k
     kind: tokenizers_json
-    status: planned
+    url: https://raw.githubusercontent.com/Kamvia/roen/cdaacc5fac7517ff67c81b451707b0d135653a6f/models/roen-code-math-96k/tokenizer.json
+    sha256: 402ad74bef2986f63140a580a1bda779e1e6416ea8537a9a1d6738661925d4bb
+    status: ready
     group: ro-native
     licence: mit
+    vocab_size: 96000
     homepage: https://github.com/Kamvia/roen
-    notes: Kamvia's upcoming Unigram with Romanian morphology plus frequent whole words; format to confirm.
+    notes: roen-code-math (ro 60% / en 25% / code 10% / maths 5%) at 96k.
+
+  - name: roen-hybrid-96k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/d409ba50edf224dbf74036253fe2bfec4fa2fb17/models/compare/roen-hybrid-96k/tokenizer.json
+    sha256: 922356bdf86f16bc0b7153946e5dff8265ffa50000555f00eb03d52bd014e77f
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 95989
+    homepage: https://github.com/Kamvia/roen
+    notes: >-
+      Kamvia's morphology-aware hybrid: byte-level Unigram whose candidates are Romanian
+      morphological pieces plus the most frequent whole words (ro-en-code-math mix). roen's README
+      names it the only alternative to BPE worth a model-level test.
+
+  # roen controls and variants, trained on the same 80M-character slice of the roen mix so that
+  # differences between them come from the method, not the data (Kamvia's rai-lab report,
+  # feat/g2-roen-tokenizer). The BPE controls are pinned to roen main (comma-below, G2's rule).
+  - name: roen-bpe80m-64k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/d409ba50edf224dbf74036253fe2bfec4fa2fb17/models/roen-bpe80m-64k/tokenizer.json
+    sha256: 2141b524ca71eb4035995c159d9bbd432440e8a58836d44e715ef08da766ca99
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 64000
+    homepage: https://github.com/Kamvia/roen
+    notes: BPE control, 64k, 80M-character slice.
+
+  - name: roen-bpe80m-96k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/d409ba50edf224dbf74036253fe2bfec4fa2fb17/models/roen-bpe80m-96k/tokenizer.json
+    sha256: cd1d782e0e216c6b70fb52097cd1cd6555cddfc2f909623c1623237b15f14a7c
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 96000
+    homepage: https://github.com/Kamvia/roen
+    notes: BPE control, 96k, 80M-character slice.
+
+  - name: roen-bpe80m-128k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/d409ba50edf224dbf74036253fe2bfec4fa2fb17/models/roen-bpe80m-128k/tokenizer.json
+    sha256: a89cbc12bd583cea07b522cf1921ef8d2f00d16045a060530bfcf3eb5cad9a4a
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 128000
+    homepage: https://github.com/Kamvia/roen
+    notes: BPE control, 128k, 80M-character slice.
+
+  - name: roen-sb80m-128k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/fc17a23c2aabbffeea5aba83fb19172845f22aba/models/roen-sb80m-128k/tokenizer.json
+    sha256: f8e79aca3856dd6162cce076cab1dbc7d28640b16d81c39ede5fa05a29a2609a
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 127999
+    homepage: https://github.com/Kamvia/roen
+    notes: >-
+      Multi-word (SuperBPE-style) control: a 96k BPE stage plus 32k cross-word merges, same
+      80M-character slice. From roen branch feat/clitic-full-coverage.
+
+  - name: roen-ent-64k
+    kind: custom
+    entrypoint: bakeoff.custom.roen_entity:load
+    options:
+      commit: fc17a23c2aabbffeea5aba83fb19172845f22aba
+      model: roen-ent-64k
+      sha256:
+        clitics.py: 2a6653c5ac2977ebb29c07699f76c56a94cc48de64d024ae417166f905a42e66
+        tokenizer.json: 3f713c55db0dece52332e8635cf1b193b33f3795236311ef3e359ed36a06643e
+        entities.json: 4e90fc2ca0e6eeb01586c906f9b835bb2777d4d50d19335390919e78ad516875
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 64000
+    homepage: https://github.com/Kamvia/roen
+    notes: >-
+      Clitic units: Romanian clitic clusters (s-a, într-o, n-am) become single units before BPE and
+      are restored after decoding, by Kamvia's clitics.py run from the pinned commit. Same
+      80M-character slice. From roen branch feat/clitic-full-coverage.
+
+  - name: roen-ent-sb-128k
+    kind: custom
+    entrypoint: bakeoff.custom.roen_entity:load
+    options:
+      commit: fc17a23c2aabbffeea5aba83fb19172845f22aba
+      model: roen-ent-sb-128k
+      sha256:
+        clitics.py: 2a6653c5ac2977ebb29c07699f76c56a94cc48de64d024ae417166f905a42e66
+        tokenizer.json: 298e75eef94bd7fb945b80d94763d298c743585e020276ec18d2fbbe27dd1c2b
+        entities.json: 4e90fc2ca0e6eeb01586c906f9b835bb2777d4d50d19335390919e78ad516875
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 127999
+    homepage: https://github.com/Kamvia/roen
+    notes: Clitic units plus multi-word merges (96k + 32k), as roen-ent-64k and roen-sb80m-128k combined.
+
+  # Only built on roen branch feat/cedilla (fe703e8), which normalises ș/ț to the cedilla ş/ţ:
+  # the opposite of G2's comma-below rule. Decoding returns ş where the text had ș, so exact
+  # round-trip fails on normalised text by design; token counts are unaffected (both forms are
+  # two UTF-8 bytes). To ask Kamvia whether comma-below builds exist.
+  - name: roen-sb-128k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/fe703e89d41a5a731a62076075a3826f573c50dc/models/roen-sb-128k/tokenizer.json
+    sha256: 5682eb1ca472d53b745fd92c84bc45a983160c946e96859d9ae530f4d84b245e
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 128000
+    homepage: https://github.com/Kamvia/roen
+    notes: Romanian SuperBPE (multi-word tokens), 128k. Cedilla build (see above).
+
+  - name: roen-spm-64k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/fe703e89d41a5a731a62076075a3826f573c50dc/models/roen-spm-64k/tokenizer.json
+    sha256: ab4d4468ca0b11bead38da3dd2b789a52a269990596e4b1dee47d224d9c288ea
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 64000
+    homepage: https://github.com/Kamvia/roen
+    notes: SentencePiece-style Unigram (▁ word marker), 64k. Cedilla build (see above).
+
+  - name: roen-spm-96k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/fe703e89d41a5a731a62076075a3826f573c50dc/models/roen-spm-96k/tokenizer.json
+    sha256: c0e1fd937257fcab74cf23992abbf009b85132804e72a79b9a63cf2047487576
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 96000
+    homepage: https://github.com/Kamvia/roen
+    notes: SentencePiece-style Unigram (▁ word marker), 96k. Cedilla build (see above).
+
+  - name: roen-spm-128k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/fe703e89d41a5a731a62076075a3826f573c50dc/models/roen-spm-128k/tokenizer.json
+    sha256: c2c6bf5c6a0d65c47b26c794a0890b3c2a2cc8d1469ce8bdfc7c167ca024f1cc
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 128000
+    homepage: https://github.com/Kamvia/roen
+    notes: SentencePiece-style Unigram (▁ word marker), 128k. Cedilla build (see above).
+
+  - name: roen-uni-64k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/fe703e89d41a5a731a62076075a3826f573c50dc/models/roen-uni-64k/tokenizer.json
+    sha256: 9551d452217358e1259c4038d96f803abbc2ae9f5a049a59982e1e921c354ac2
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 64000
+    homepage: https://github.com/Kamvia/roen
+    notes: Byte-level Unigram, 64k. Cedilla build (see above).
+
+  - name: roen-uni-96k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/fe703e89d41a5a731a62076075a3826f573c50dc/models/roen-uni-96k/tokenizer.json
+    sha256: 17dfd0669035f9ec0250132e11ed1fbcd4fa520d50e33ef7f86e9d8efa781b21
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 96000
+    homepage: https://github.com/Kamvia/roen
+    notes: Byte-level Unigram, 96k. Cedilla build (see above).
+
+  - name: roen-uni-128k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/fe703e89d41a5a731a62076075a3826f573c50dc/models/roen-uni-128k/tokenizer.json
+    sha256: 16109e510992e516f7f331a7065072553301be96bc3a6dc3aed8c6107bd164e8
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 128000
+    homepage: https://github.com/Kamvia/roen
+    notes: Byte-level Unigram, 128k. Cedilla build (see above).
 
   - name: llmic
     kind: hf
@@ -238,6 +422,60 @@ tokenizers:
       regex and suggests fix_mistral_regex=True; for this revision the fix leaves the split
       pattern unchanged, so the default load is used.
 
+  - name: gemma-2
+    kind: sentencepiece
+    repo: OpenLLM-Ro/RoGemma2-9b-Instruct
+    filename: tokenizer.model
+    revision: 79f76c0d5c30df1d6715a05926ba7600da562704
+    sha256: 61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2
+    status: ready
+    group: multilingual
+    licence: gemma (hosted in OpenLLM-Ro's repo, whose card says cc-by-nc-4.0)
+    vocab_size: 256000
+    homepage: https://huggingface.co/google/gemma-2-9b
+    notes: >-
+      Gemma 2's own SentencePiece model, ungated: this file is byte-identical to
+      google/gemma-2-9b's tokenizer.model (same sha256 on the Hub). Gemma 3, the gated baseline,
+      has a different, larger tokenizer.
+
+  - name: rollama-3.1
+    kind: hf
+    source: OpenLLM-Ro/RoLlama3.1-8b-Instruct
+    revision: ab2d1665f075abc68d769dc469a8b6afee4f6d9c
+    status: ready
+    group: multilingual
+    licence: llama3.1 (OpenLLM-Ro's card says cc-by-nc-4.0)
+    vocab_size: 128256
+    homepage: https://huggingface.co/OpenLLM-Ro/RoLlama3.1-8b-Instruct
+    notes: >-
+      Tokenizer of OpenLLM-Ro's RoLlama3.1, a Llama 3.1 fine-tune: an ungated stand-in for Llama
+      3.1. Its tokenizer.json is not byte-identical to Meta's (the Hub hashes differ), so it is not
+      a verified copy, and the llama-3 baseline still needs Meta's own files.
+
+  - name: xlm-r
+    kind: hf
+    source: FacebookAI/xlm-roberta-base
+    revision: e73636d4f797dec63c3081bb6ed5c7b0bb3f2089
+    status: ready
+    group: multilingual
+    licence: mit
+    vocab_size: 250002
+    homepage: https://huggingface.co/FacebookAI/xlm-roberta-base
+    notes: SentencePiece Unigram (XLM-R). Its normaliser drops newlines and repeated spaces, so exact round-trip fails.
+
+  - name: umt5
+    kind: hf
+    source: google/umt5-base
+    revision: 0de9394d54f8975e71838d309de1cb496c894ab9
+    status: ready
+    group: multilingual
+    licence: apache-2.0
+    vocab_size: 256300
+    homepage: https://huggingface.co/google/umt5-base
+    notes: >-
+      SentencePiece Unigram (umT5). Drops newlines and repeated spaces, so exact round-trip fails.
+      transformers prints the same spurious fix_mistral_regex warning as for mistral-nemo.
+
   # --- Reference -----------------------------------------------------------------------------------
   - name: utf8-bytes
     kind: custom
@@ -247,6 +485,28 @@ tokenizers:
     licence: apache-2.0
     vocab_size: 256
     notes: One token per UTF-8 byte; the byte-level floor.
+
+  - name: roen-en-sb-200k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/d409ba50edf224dbf74036253fe2bfec4fa2fb17/models/en-sb-200k/tokenizer.json
+    sha256: c36e04411bd21ced6444fccba4f656930dd8facac33e055781c5a015c6d47d28
+    status: ready
+    group: reference
+    licence: mit
+    vocab_size: 199999
+    homepage: https://github.com/Kamvia/roen
+    notes: Kamvia's English-only multi-word (SuperBPE-style) tokenizer; English reference for the multi-word method.
+
+  - name: superbpe-olmo2
+    kind: hf
+    source: UW/OLMo2-8B-SuperBPE-t180k
+    revision: 695ddc45fcb484a86f75e6c7ccd38e9aab3a4b50
+    status: ready
+    group: reference
+    licence: apache-2.0
+    vocab_size: 200005
+    homepage: https://arxiv.org/abs/2503.13423
+    notes: The SuperBPE paper's English tokenizer (OLMo2 8B, transition point 180k).
 
   - name: ro-ref-bpe-32k
     kind: tokenizers_json

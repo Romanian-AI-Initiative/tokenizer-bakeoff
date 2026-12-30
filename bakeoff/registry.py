@@ -281,7 +281,8 @@ def verify(registry: Registry, names: Sequence[str] | None = None, load: bool = 
                 problems.append(f"{name}: the Hub says gated={getattr(info, 'gated', False)}, status is {e['status']}")
             card = getattr(info, "card_data", None)
             hub_licence = card.get("license") if card else None
-            if hub_licence and hub_licence.lower() != e["licence"].split()[0].lower():
+            # A copy's entry names both licences ("gemma (... card says cc-by-nc-4.0)"); either may match.
+            if hub_licence and hub_licence.lower() not in re.split(r"[\s(),;]+", e["licence"].lower()):
                 problems.append(f"{name}: licence on the Hub is {hub_licence!r}, registry says {e['licence']!r}")
         if load and e["status"] == "ready":
             try:
