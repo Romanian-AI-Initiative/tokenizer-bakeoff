@@ -3,7 +3,7 @@ PYTHON ?= python3.12
 VENV   ?= .venv
 BIN    := $(VENV)/bin
 
-.PHONY: help install lock lint format test check clean
+.PHONY: help install lock lint format test registry verify-registry check clean
 
 help:
 	@echo "make install  create $(VENV) with the pinned versions (requirements.lock)"
@@ -11,7 +11,9 @@ help:
 	@echo "make lint     ruff check + format check"
 	@echo "make format   ruff format + autofix"
 	@echo "make test     pytest"
-	@echo "make check    lint + test (what CI runs)"
+	@echo "make registry validate tokenizers.yaml (no network)"
+	@echo "make verify-registry  check every entry on the Hub and load the ready ones (downloads tokenizer files)"
+	@echo "make check    lint + test + registry (what CI runs)"
 
 $(BIN)/python:
 	$(PYTHON) -m venv $(VENV)
@@ -36,7 +38,13 @@ format:
 test:
 	$(BIN)/python -m pytest
 
-check: lint test
+registry:
+	$(BIN)/python -m bakeoff.registry
+
+verify-registry:
+	$(BIN)/python -m bakeoff.registry --verify
+
+check: lint test registry
 
 clean:
 	rm -rf .pytest_cache .ruff_cache .hypothesis build dist *.egg-info

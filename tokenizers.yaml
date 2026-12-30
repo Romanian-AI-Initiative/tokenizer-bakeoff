@@ -1,0 +1,271 @@
+# Candidate tokenizers for the RAI bake-off. Add yours with a pull request.
+#
+# Each entry: name (names results/<name>/), kind, the source keys of that kind, status, group,
+# licence, and optionally vocab_size (every id, special tokens included), homepage and notes.
+#
+#   kind             source keys
+#   hf               source (Hub repo id, or a local dir starting with ./), revision (40-char commit)
+#   tokenizers_json  one of: path | url + sha256 | repo + filename + revision (+ repo_type: space)
+#   sentencepiece    as tokenizers_json
+#   tiktoken         encoding (a named tiktoken encoding), or a file as above + pattern
+#   custom           entrypoint ("package.module:factory"), options
+#
+#   status   ready (anyone can load it) | gated (needs a Hub token and an accepted licence)
+#            | planned (not available yet)
+#   group    ro-native | european | multilingual | reference
+#
+# Every source is pinned to a commit or a sha256. `make registry` checks this file (CI does too);
+# `make verify-registry` also checks every entry on the Hub and loads the ready ones.
+version: 1
+
+# Token reduction is reported against each of these: the three baselines of pax's tokenizer gate
+# (pax-k/rai ADR 0002), so the numbers are comparable with it. All three are gated.
+baselines: [llama-3, gemma-3, eurollm-9b]
+
+tokenizers:
+  # --- Romanian-first ------------------------------------------------------------------------------
+  - name: neurograf-80k
+    kind: hf
+    source: Neurograf/Neurograf-6B-Instruct
+    revision: de34b54ff33fd6d35df400cea128a50abc7698ce
+    status: ready
+    group: ro-native
+    licence: other
+    vocab_size: 80192
+    homepage: https://arxiv.org/abs/2610.13134
+    notes: >-
+      Neurograf v1's 80k byte-level BPE (paper §3). The licence on this repo's card is "other"
+      (ask Adrian); the Base repos are Apache-2.0 but ship the tokenizer only as tokenizer.pkl, a
+      pickle, which is never loaded here. Its normalizer is null: no NFC, no cedilla mapping.
+
+  - name: rai-bpe-64k
+    kind: tokenizers_json
+    repo: rai-llm/rai-tokenizer-demo
+    repo_type: space
+    filename: tokenizers/bpe-64k-ro70/tokenizer.json
+    revision: 7ee5d9b55265ee5c731c4edc4888971a9ea621c7
+    sha256: ec296bef9fe8376093e763f9184ae5f0442c1054afe4c39e291b85d88745ea72
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 64000
+    homepage: https://github.com/pax-k/rai
+    notes: >-
+      pax's byte-level BPE on a 70% Romanian mix (bpe-64k-ro70), NFC + cedilla mapping built in.
+      To confirm with pax that the rai-tokenizer-demo Space holds the canonical files.
+
+  - name: rai-bpe-96k
+    kind: tokenizers_json
+    repo: rai-llm/rai-tokenizer-demo
+    repo_type: space
+    filename: tokenizers/bpe-96k-ro70/tokenizer.json
+    revision: 7ee5d9b55265ee5c731c4edc4888971a9ea621c7
+    sha256: ff8c655d120cee11d2414599a857ce5b5d1ec8c0736a1dadccde7e72114d7d1a
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/pax-k/rai
+    notes: >-
+      pax's bpe-96k-ro70. Byte-identical to the tokenizer.json of rai-llm/rai-150m-base, pax's
+      150M model.
+
+  - name: rai-bpe-128k
+    kind: tokenizers_json
+    repo: rai-llm/rai-tokenizer-demo
+    repo_type: space
+    filename: tokenizers/bpe-128k-ro70/tokenizer.json
+    revision: 7ee5d9b55265ee5c731c4edc4888971a9ea621c7
+    sha256: 9546ac72cffb2312ef1155880901b3b1a8e2c0d5da2d4b79e505d3503648c199
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 128000
+    homepage: https://github.com/pax-k/rai
+    notes: pax's bpe-128k-ro70 ("RAI 128k"); which revision pixel_core measured is still to confirm.
+
+  - name: roen-code-math-128k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/cdaacc5fac7517ff67c81b451707b0d135653a6f/models/roen-code-math-128k/tokenizer.json
+    sha256: 79d4b0e6535f235f270fae9c9f0dd44505949a6527c3ed340a85148d695ea4eb
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 128000
+    homepage: https://github.com/Kamvia/roen
+    notes: Kamvia's recommended roen (ro 60% / en 25% / code 10% / maths 5%), cedilla mapping built in.
+
+  - name: roen-64k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/cdaacc5fac7517ff67c81b451707b0d135653a6f/models/roen-64k/tokenizer.json
+    sha256: 5b732987a7fb57fbb115633e504ede6ab45f54211df226bdd118835c456f9972
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 64000
+    homepage: https://github.com/Kamvia/roen
+    notes: Text-only roen (ro 70% / en 30%), same vocabulary size as rai-bpe-64k.
+
+  - name: roen-96k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/cdaacc5fac7517ff67c81b451707b0d135653a6f/models/roen-96k/tokenizer.json
+    sha256: ee2bffd3482de1b3c12317beaca19f6fba35f5486965aae2f28608169f5c1309
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 96000
+    homepage: https://github.com/Kamvia/roen
+    notes: Text-only roen (ro 70% / en 30%), same vocabulary size as rai-bpe-96k.
+
+  - name: roen-128k
+    kind: tokenizers_json
+    url: https://raw.githubusercontent.com/Kamvia/roen/cdaacc5fac7517ff67c81b451707b0d135653a6f/models/roen-128k/tokenizer.json
+    sha256: 49e828f87b582f8a4aafc77f2630a4d0dcba0702ef297669ea44f3a5ed57abb1
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 128000
+    homepage: https://github.com/Kamvia/roen
+    notes: Text-only roen (ro 70% / en 30%), same vocabulary size as rai-bpe-128k.
+
+  - name: roen-hybrid-unigram
+    kind: tokenizers_json
+    status: planned
+    group: ro-native
+    licence: mit
+    homepage: https://github.com/Kamvia/roen
+    notes: Kamvia's upcoming Unigram with Romanian morphology plus frequent whole words; format to confirm.
+
+  - name: llmic
+    kind: hf
+    source: faur-ai/LLMic
+    revision: 2ac852f7ee86ece68081fd43febc8fe824afe861
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 128000
+    homepage: https://huggingface.co/faur-ai/LLMic
+    notes: >-
+      Lossy: its byte-level vocabulary lacks some single bytes (ASCII "M" and "S" among them) and
+      has no byte fallback, so those characters are dropped ("Mare Suceava" decodes as
+      " are uceava"). Diacritics survive. Included to show the failure in the round-trip check.
+
+  # --- European ------------------------------------------------------------------------------------
+  - name: salamandra
+    kind: hf
+    source: BSC-LT/salamandra-2b
+    revision: f3a6092c93948fea08ab618388d7b78c40ad63df
+    status: ready
+    group: european
+    licence: apache-2.0
+    vocab_size: 256000
+    homepage: https://huggingface.co/BSC-LT/salamandra-2b
+
+  - name: eurollm-9b
+    kind: hf
+    source: utter-project/EuroLLM-9B
+    revision: 1abc0071caf6ec97e963109ccad5867b7891452a
+    status: gated
+    group: european
+    licence: apache-2.0
+    homepage: https://arxiv.org/abs/2409.16235
+    notes: >-
+      Gated with automatic approval: needs a Hub token and accepting the terms. SentencePiece BPE
+      with byte fallback, ~128k vocabulary (not yet checked here).
+
+  - name: openeurollm-256k-v2
+    kind: hf
+    source: openeurollm/tokenizer-256k-v2
+    revision: c6ca0b98dcf7f485500ccbab84152f42a0527295
+    status: ready
+    group: european
+    licence: apache-2.0
+    vocab_size: 262144
+    homepage: https://huggingface.co/openeurollm/tokenizer-256k-v2
+
+  - name: openeurollm-128k-v2
+    kind: hf
+    source: openeurollm/tokenizer-128k-v2
+    revision: 5c1fc6c70779ec84580c2a68d75c6b569b3381f5
+    status: ready
+    group: european
+    licence: apache-2.0
+    vocab_size: 131072
+    homepage: https://huggingface.co/openeurollm/tokenizer-128k-v2
+
+  # --- Multilingual --------------------------------------------------------------------------------
+  - name: llama-3
+    kind: hf
+    source: meta-llama/Meta-Llama-3-8B
+    revision: 8cde5ca8380496c9a6cc7ef3a8b46a0372a1d920
+    status: gated
+    group: multilingual
+    licence: llama3
+    homepage: https://huggingface.co/meta-llama/Meta-Llama-3-8B
+    notes: Gated (manual approval). ~128k vocabulary (not yet checked here).
+
+  - name: gemma-3
+    kind: hf
+    source: google/gemma-3-4b-pt
+    revision: cc012e0a6d0787b4adcc0fa2c4da74402494554d
+    status: gated
+    group: multilingual
+    licence: gemma
+    homepage: https://huggingface.co/google/gemma-3-4b-pt
+    notes: Gated (manual approval). ~262k vocabulary (not yet checked here).
+
+  - name: qwen3
+    kind: hf
+    source: Qwen/Qwen3-8B
+    revision: b968826d9c46dd6066d109eabc6255188de91218
+    status: ready
+    group: multilingual
+    licence: apache-2.0
+    vocab_size: 151669
+    homepage: https://huggingface.co/Qwen/Qwen3-8B
+
+  - name: mistral-nemo
+    kind: hf
+    source: mistralai/Mistral-Nemo-Base-2407
+    revision: a4477a2f977929a969745b69bbd62e03043551a5
+    status: ready
+    group: multilingual
+    licence: apache-2.0
+    vocab_size: 131072
+    homepage: https://huggingface.co/mistralai/Mistral-Nemo-Base-2407
+    notes: >-
+      Tekken, loaded from its Hugging Face tokenizer.json. transformers warns about an incorrect
+      regex and suggests fix_mistral_regex=True; for this revision the fix leaves the split
+      pattern unchanged, so the default load is used.
+
+  # --- Reference -----------------------------------------------------------------------------------
+  - name: utf8-bytes
+    kind: custom
+    entrypoint: bakeoff.custom.utf8_bytes:load
+    status: ready
+    group: reference
+    licence: apache-2.0
+    vocab_size: 256
+    notes: One token per UTF-8 byte; the byte-level floor.
+
+  - name: ro-ref-bpe-32k
+    kind: tokenizers_json
+    status: planned
+    group: reference
+    licence: apache-2.0
+    notes: Quick Romanian BPE trained in train_ref/ on a non-test sample (the baseline Dan asked for).
+
+  - name: ro-ref-bpe-64k
+    kind: tokenizers_json
+    status: planned
+    group: reference
+    licence: apache-2.0
+    notes: As ro-ref-bpe-32k, 64k vocabulary.
+
+  - name: superbpe-ro
+    kind: tokenizers_json
+    status: planned
+    group: ro-native
+    licence: apache-2.0
+    homepage: https://arxiv.org/abs/2503.13423
+    notes: SuperBPE variant trained here (tokens may cross word boundaries), Phase 1b, optional.

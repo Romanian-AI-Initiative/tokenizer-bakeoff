@@ -2,7 +2,7 @@
 
 Shared Romanian test corpus and harness for comparing tokenizers on the same data: chars/token, fertility, diacritic handling, RO/EN parity and bits per byte. Part of the Romanian AI Initiative (RAI), working group G2 (data and tokenizer); results go to G1 (model and pre-training).
 
-> **Status:** M0 (scaffold) in progress. No results yet.
+> **Status:** M0 (scaffold, adapters, registry) done; M1 (corpus) next. No results yet.
 
 ## Why
 
@@ -50,14 +50,36 @@ The `cedilla` and `stripped` corpus variants are generated from the normalised t
 Requires Python 3.11+. Published results use Python 3.12 with the exact versions in `requirements.lock`.
 
 ```bash
-make install   # .venv with pinned versions
-make check     # ruff + pytest (what CI runs)
+make install          # .venv with pinned versions
+make check            # ruff + pytest + registry check (what CI runs)
+make verify-registry  # check every candidate on the Hub and load it (downloads tokenizer files, never weights)
 ```
+
+## Adding a tokenizer
+
+Candidates live in [`tokenizers.yaml`](tokenizers.yaml). Add yours with a pull request: one entry, no code. For example:
+
+```yaml
+  - name: my-ro-bpe-64k                 # lower-case; names results/<name>/
+    kind: hf                            # hf | tokenizers_json | sentencepiece | tiktoken | custom
+    source: my-org/my-ro-bpe-64k        # Hugging Face repo id
+    revision: 0123456789abcdef0123456789abcdef01234567   # full commit hash
+    status: ready                       # ready | gated | planned
+    group: ro-native                    # ro-native | european | multilingual | reference
+    licence: apache-2.0
+    vocab_size: 64000                   # every id, special tokens included
+    notes: What it is and how it was trained.
+```
+
+A `tokenizer.json` or SentencePiece file can also come from a URL (pinned with `sha256`) or from a file in a Hub repo or Space (`repo`, `filename`, `revision`). Every source must be pinned, so each result can be traced to the exact tokenizer files. A format none of the kinds can load gets a small adapter in `bakeoff/custom/` (see `utf8_bytes.py`). Run `make check` and `make verify-registry` before opening the PR.
+
+Gated models (Llama 3, Gemma 3, EuroLLM-9B) run only when asked for, with a Hugging Face token and their licences accepted.
 
 ## Layout
 
 ```
-bakeoff/          # harness: normalize.py, adapters.py, custom/ (done); metrics, bootstrap, run, report (coming)
+tokenizers.yaml   # candidate registry (bakeoff/registry.py validates it)
+bakeoff/          # harness: normalize.py, adapters.py, custom/, registry.py (done); metrics, bootstrap, run, report (coming)
 corpus/           # sources.yaml, build.py, variants.py, manifest.jsonl, hashes.txt (M1)
 train_ref/        # quick Romanian reference BPE, later SuperBPE (M3)
 proxy/            # Phase 2: proxy models, Slurm and Apptainer for FEP (M4)

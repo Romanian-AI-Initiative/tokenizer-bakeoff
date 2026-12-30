@@ -155,15 +155,19 @@ def test_fetch_hub_file_records_the_commit(bpe_json, tmp_path, monkeypatch):
     shutil.copy(bpe_json, snap / "sub" / "tokenizer.json")
     calls = []
 
-    def fake_download(repo, filename, revision=None):
-        calls.append((repo, filename, revision))
+    def fake_download(repo, filename, revision=None, repo_type=None):
+        calls.append((repo, filename, revision, repo_type))
         return str(snap / filename)
 
     monkeypatch.setattr(huggingface_hub, "hf_hub_download", fake_download)
     local, prov = fetch_file(repo="org/tok", filename="sub/tokenizer.json", revision="main")
-    assert calls == [("org/tok", "sub/tokenizer.json", "main")]
+    assert calls == [("org/tok", "sub/tokenizer.json", "main", None)]
     assert local == snap / "sub" / "tokenizer.json"
     assert prov["revision"] == SHA and prov["source"] == "org/tok/sub/tokenizer.json"
+    # A file in a Space (where pax's tokenizers live) is named as such.
+    _, prov = fetch_file(repo="org/demo", repo_type="space", filename="sub/tokenizer.json", revision=SHA)
+    assert calls[-1] == ("org/demo", "sub/tokenizer.json", SHA, "space")
+    assert prov["source"] == "spaces/org/demo/sub/tokenizer.json"
 
 
 def test_hf_hub_downloads_only_tokenizer_files(hf_dir, tmp_path, monkeypatch):

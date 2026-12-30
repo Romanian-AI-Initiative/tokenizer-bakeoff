@@ -93,15 +93,16 @@ def fetch_file(
     path: str | os.PathLike | None = None,
     url: str | None = None,
     repo: str | None = None,
+    repo_type: str | None = None,
     filename: str | None = None,
     revision: str | None = None,
     sha256: str | None = None,
 ) -> tuple[Path, dict[str, Any]]:
     """Resolve one tokenizer file from exactly one of: a local `path`, a `url`, or a Hub `repo` + `filename`.
 
-    Returns the local path and its provenance. A `url` must be pinned with `sha256` (its content
-    could change); the error for a missing or wrong hash gives the actual one. `sha256` is checked
-    for every source when given.
+    `repo_type` is "model" (the default), "space" or "dataset". Returns the local path and its
+    provenance. A `url` must be pinned with `sha256` (its content could change); the error for a
+    missing or wrong hash gives the actual one. `sha256` is checked for every source when given.
     """
     if sum(x is not None for x in (path, url, repo)) != 1:
         raise ValueError("give exactly one of path, url or repo")
@@ -117,8 +118,8 @@ def fetch_file(
             raise ValueError(f"repo {repo!r} needs a filename")
         from huggingface_hub import hf_hub_download
 
-        local = Path(hf_hub_download(repo, filename, revision=revision))
-        source = f"{repo}/{filename}"
+        local = Path(hf_hub_download(repo, filename, revision=revision, repo_type=repo_type))
+        source = f"{repo_type + 's/' if repo_type and repo_type != 'model' else ''}{repo}/{filename}"
         rev = _snapshot_revision(local, depth=len(Path(filename).parts)) or revision
     digest = sha256_file(local)
     if url is not None and sha256 is None:
@@ -317,7 +318,7 @@ class CustomAdapter(_Base):
 ADAPTERS = {
     cls.kind: cls for cls in (HFAdapter, TokenizersJSONAdapter, SentencePieceAdapter, TiktokenAdapter, CustomAdapter)
 }
-_FILE_KEYS = ("path", "url", "repo", "filename", "revision", "sha256")
+_FILE_KEYS = ("path", "url", "repo", "repo_type", "filename", "revision", "sha256")
 
 
 def load_adapter(spec: Mapping[str, Any]) -> TokenizerAdapter:

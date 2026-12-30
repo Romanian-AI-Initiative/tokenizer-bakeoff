@@ -27,6 +27,8 @@ jobs:
       - run: pip install -r requirements.lock && pip install --no-deps -e .
       - run: ruff check .
       - run: ruff format --check .
+      - name: validate tokenizers.yaml
+        run: python -m bakeoff.registry
       - run: pytest
 
   latest:
