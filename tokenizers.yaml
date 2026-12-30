@@ -36,7 +36,7 @@ tokenizers:
     notes: >-
       Neurograf v1's 80k byte-level BPE (paper §3). The licence on this repo's card is "other"
       (ask Adrian); the Base repos are Apache-2.0 but ship the tokenizer only as tokenizer.pkl, a
-      pickle, which is never loaded here. Its normalizer is null: no NFC, no cedilla mapping.
+      pickle, so this repo's tokenizer.json is used. Its normalizer is null: no NFC, no cedilla mapping.
 
   - name: rai-bpe-64k
     kind: tokenizers_json
@@ -333,6 +333,112 @@ tokenizers:
       Lossy: its byte-level vocabulary lacks some single bytes (ASCII "M" and "S" among them) and
       has no byte fallback, so those characters are dropped ("Mare Suceava" decodes as
       " are uceava"). Diacritics survive. Included to show the failure in the round-trip check.
+
+  # Earlier Romanian-only and Romanian-English tokenizers, requested in the G2 thread as the fair
+  # comparison for the RO-native candidates (same language focus, smaller vocabularies).
+  - name: rogpt2
+    kind: hf
+    source: readerbench/RoGPT2-base
+    revision: a6584ccf1ac334be13fe01422178c8a0cd934338
+    status: ready
+    group: ro-native
+    licence: apache-2.0 (ReaderBench's GitHub repo; the Hub card names none)
+    vocab_size: 50257
+    homepage: https://github.com/readerbench/RoGPT2
+    notes: >-
+      RoGPT2's byte-level BPE, Romanian only. RoGPT2-medium and -large ship the same vocab.json and
+      merges.txt, so this entry covers all three.
+
+  - name: ro-bert
+    kind: hf
+    source: dumitrescustefan/bert-base-romanian-cased-v1
+    revision: 37fb0ffb4bc4f7c4cde429626775685fb18f234f
+    status: ready
+    group: ro-native
+    licence: mit
+    vocab_size: 50000
+    homepage: https://huggingface.co/dumitrescustefan/bert-base-romanian-cased-v1
+    notes: >-
+      Romanian BERT's cased WordPiece, the most used Romanian-only vocabulary. Lossy: a word with
+      a character outside the vocabulary becomes [UNK] whole (the cedilla "Ştefan", em dashes),
+      and decoding puts spaces around punctuation ("s - a"), so exact round-trip fails.
+
+  # rost-tok (Hub user stefaniancu): nanochat-style BPE, 32,768 tokens. The ro-raw / ro-normalized /
+  # ro-stripped trio differ only in how the Romanian training text was normalised, a controlled
+  # test of normalisation. Published only as a pickled tiktoken Encoding (tokenizer.pkl), read
+  # with bakeoff.custom.tiktoken_pickle, which runs no code from the file.
+  - name: rost-tok-ro-raw
+    kind: custom
+    entrypoint: bakeoff.custom.tiktoken_pickle:load
+    options:
+      repo: stefaniancu/rost-tok-ro-raw
+      filename: tokenizer.pkl
+      revision: a01d494f449ec67d7d7fab594649b872b8a9d387
+      sha256: 46cb0454e4b97848c4b645140f85717ad79df812706d251482cdf38af8365562
+    status: ready
+    group: ro-native
+    licence: odc-by
+    vocab_size: 32768
+    homepage: https://huggingface.co/stefaniancu/rost-tok-ro-raw
+    notes: Trained on Romanian as found (mixed cedilla and comma-below encodings).
+
+  - name: rost-tok-ro-normalized
+    kind: custom
+    entrypoint: bakeoff.custom.tiktoken_pickle:load
+    options:
+      repo: stefaniancu/rost-tok-ro-normalized
+      filename: tokenizer.pkl
+      revision: 0f10dbfb166d13f8cf689f7541e4482553d3cd95
+      sha256: 570dc39d4b1c202547c7632cb799340159176e026757c657921d805c5a06ce84
+    status: ready
+    group: ro-native
+    licence: odc-by
+    vocab_size: 32768
+    homepage: https://huggingface.co/stefaniancu/rost-tok-ro-normalized
+    notes: Trained on normalised Romanian.
+
+  - name: rost-tok-ro-stripped
+    kind: custom
+    entrypoint: bakeoff.custom.tiktoken_pickle:load
+    options:
+      repo: stefaniancu/rost-tok-ro-stripped
+      filename: tokenizer.pkl
+      revision: 6d30d2e0df08df616eb5249004b9cb62f1b8abec
+      sha256: 313745561897336258e0cd4e24b3f4e6b241d4b23e71771bfdc2c5d62976fcbd
+    status: ready
+    group: ro-native
+    licence: odc-by
+    vocab_size: 32768
+    homepage: https://huggingface.co/stefaniancu/rost-tok-ro-stripped
+    notes: >-
+      Trained on Romanian with diacritics removed. Its card reports it 29% worse on correct
+      Romanian; the stripped-penalty and byte-fallback metrics test that claim.
+
+  - name: rost-tok-bilingual
+    kind: custom
+    entrypoint: bakeoff.custom.tiktoken_pickle:load
+    options:
+      repo: stefaniancu/rost-tok-bilingual
+      filename: tokenizer.pkl
+      revision: 9f19744b352a069d713efc504c44d8a15da57318
+      sha256: 4b7fa31fb8663860349da7d4c86ebef456b495748c1899fd243024b9fcfef7f8
+    status: ready
+    group: ro-native
+    licence: odc-by
+    vocab_size: 32768
+    homepage: https://huggingface.co/stefaniancu/rost-tok-bilingual
+    notes: Romanian-English.
+
+  - name: robaselm
+    kind: hf
+    status: planned
+    group: ro-native
+    licence: unknown
+    homepage: https://doi.org/10.3390/ai7020061
+    notes: >-
+      RoBaseLM-S/M (125M/260M, LLaMA-style, trained from scratch on 4.3B tokens). The
+      paper says FP16 and GGUF checkpoints are released, but no download was found on the Hub or
+      GitHub; ask the authors where the tokenizer is.
 
   # --- European ------------------------------------------------------------------------------------
   - name: salamandra

@@ -71,7 +71,7 @@ Candidates live in [`tokenizers.yaml`](tokenizers.yaml). Add yours with a pull r
     notes: What it is and how it was trained.
 ```
 
-A `tokenizer.json` or SentencePiece file can also come from a URL (pinned with `sha256`) or from a file in a Hub repo or Space (`repo`, `filename`, `revision`). Every source must be pinned, so each result can be traced to the exact tokenizer files. A format none of the kinds can load gets a small adapter in `bakeoff/custom/` (see `utf8_bytes.py`). Run `make check` and `make verify-registry` before opening the PR.
+A `tokenizer.json` or SentencePiece file can also come from a URL (pinned with `sha256`) or from a file in a Hub repo or Space (`repo`, `filename`, `revision`). Every source must be pinned, so each result can be traced to the exact tokenizer files. A format none of the kinds can load gets a small adapter in `bakeoff/custom/` (see `utf8_bytes.py`). Two exist already: `tiktoken_pickle.py` reads a nanochat `tokenizer.pkl` without running any code from the file, and `roen_entity.py` runs Kamvia's clitic units from a pinned, hash-checked `clitics.py`. Run `make check` and `make verify-registry` before opening the PR.
 
 Gated models (Llama 3, Gemma 3, EuroLLM-9B) run only when asked for, with a Hugging Face token and their licences accepted.
 
@@ -104,7 +104,7 @@ This harness reuses and builds on earlier RAI work:
 - **pax-k/rai** ([repo](https://github.com/pax-k/rai)): the normaliser in `bakeoff/normalize.py` and its property tests are taken from `src/rai/text.py` (Apache-2.0); the tokenizer gate design (paired bootstrap, round-trip and diacritic checks) informs the metrics. See [NOTICE](NOTICE).
 - **ciprianursu_** ([rai-lab](https://github.com/ursuciprian/rai-lab)): the first 10-tokenizer G2 bake-off, the cedilla audit and the linguistic stress tests.
 - **pixel_core**: FLORES-200 RO/EN parity framing.
-- **Kamvia** ([roen](https://github.com/Kamvia/roen)): RO–EN tokenizers and benchmark.
+- **Kamvia** ([roen](https://github.com/Kamvia/roen), [rai-lab report](https://github.com/Kamvia/rai-lab/tree/feat/g2-roen-tokenizer/tokenization)): RO–EN tokenizers and benchmark, the clitic-unit code `roen_entity.py` runs, and most of the candidate list.
 - **Neurograf v1** ([arXiv 2610.13134](https://arxiv.org/abs/2610.13134), §3): chars/token methodology and the Romanian byte premium.
 
 ## Licence
