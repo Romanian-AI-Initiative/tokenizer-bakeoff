@@ -22,7 +22,9 @@ from __future__ import annotations
 import fnmatch
 import hashlib
 import importlib
+import json
 import os
+import re
 import shutil
 import tempfile
 import urllib.request
@@ -43,6 +45,10 @@ class TokenizerAdapter(Protocol):
     def encode(self, text: str) -> list[int]: ...
 
     def decode(self, ids: Sequence[int]) -> str: ...
+
+    # Optional, for the metrics (bakeoff.metrics falls back to "none"):
+    #   unk_ids: frozenset[int]            ids that stand for unknown text ([UNK], <unk>)
+    #   special_tokens() -> list[str]      special and added tokens (chat, tool, infilling markers)
 
 
 # --- Files and provenance --------------------------------------------------------------------------
@@ -158,6 +164,18 @@ def _download(url: str, sha256: str | None) -> Path:
 
 # --- Adapters --------------------------------------------------------------------------------------
 
+_MARKER = re.compile(r"^<[^<>\s]+>$|^\[[A-Z_]+\]$")
+
+
+def _unk_ids(tok: Any) -> frozenset[int]:
+    """The unknown-token id of a `tokenizers` Tokenizer, if its model has one."""
+    model = json.loads(tok.to_str()).get("model", {})
+    if isinstance(model.get("unk_token"), str) and (i := tok.token_to_id(model["unk_token"])) is not None:
+        return frozenset({i})
+    if isinstance(model.get("unk_id"), int):
+        return frozenset({model["unk_id"]})
+    return frozenset()
+
 
 class _Base:
     kind = ""
@@ -166,6 +184,10 @@ class _Base:
         self.name = name
         self.provenance = {"kind": self.kind, **provenance}
         self.vocab_size = 0
+        self.unk_ids: frozenset[int] = frozenset()
+
+    def special_tokens(self) -> list[str]:
+        return []
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(name={self.name!r}, vocab_size={self.vocab_size})"
@@ -198,6 +220,12 @@ class HFAdapter(_Base):
         self._tok = AutoTokenizer.from_pretrained(str(local), trust_remote_code=trust_remote_code)
         self._tok.model_max_length = 1 << 62  # counting only: never warn about or truncate long documents
         self.vocab_size = len(self._tok)
+        unk = getattr(self._tok, "unk_token_id", None)
+        self.unk_ids = frozenset() if unk is None else frozenset({unk})
+
+    def special_tokens(self) -> list[str]:
+        added = {t.content for t in self._tok.added_tokens_decoder.values()}
+        return sorted(added | set(self._tok.all_special_tokens))
 
     def encode(self, text: str) -> list[int]:
         return list(self._tok.encode(text, add_special_tokens=False, split_special_tokens=True, truncation=False))
@@ -249,6 +277,10 @@ class TokenizersJSONAdapter(_Base):
         self._tok.encode_special_tokens = True  # literal "<|endoftext|>" in a document is text
         self._tok.no_truncation()
         self.vocab_size = self._tok.get_vocab_size(with_added_tokens=True)
+        self.unk_ids = _unk_ids(self._tok)
+
+    def special_tokens(self) -> list[str]:
+        return sorted(t.content for t in self._tok.get_added_tokens_decoder().values())
 
     def encode(self, text: str) -> list[int]:
         return self._tok.encode(text, add_special_tokens=False).ids
@@ -269,6 +301,17 @@ class SentencePieceAdapter(_Base):
         super().__init__(name, provenance or _local_provenance(path))
         self._sp = spm.SentencePieceProcessor(model_file=str(path))
         self.vocab_size = self._sp.get_piece_size()
+        unk = self._sp.unk_id()
+        self.unk_ids = frozenset({unk}) if unk >= 0 else frozenset()
+
+    def special_tokens(self) -> list[str]:
+        """Control and unknown pieces, and user-defined ones written like markers (<start_of_turn>)."""
+        sp, out = self._sp, []
+        for i in range(self.vocab_size):
+            piece = sp.id_to_piece(i)
+            if sp.is_control(i) or sp.is_unknown(i) or (_MARKER.match(piece) and not sp.is_byte(i)):
+                out.append(piece)
+        return sorted(out)
 
     def encode(self, text: str) -> list[int]:
         return self._sp.encode(text, add_bos=False, add_eos=False)
@@ -313,6 +356,9 @@ class TiktokenAdapter(_Base):
         self._enc = enc
         self.vocab_size = enc.n_vocab
 
+    def special_tokens(self) -> list[str]:
+        return sorted(self._enc.special_tokens_set)
+
     def encode(self, text: str) -> list[int]:
         return self._enc.encode_ordinary(text)  # special-token strings are ordinary text here
 
@@ -343,6 +389,11 @@ class CustomAdapter(_Base):
         super().__init__(name, prov)
         self._obj = obj
         self.vocab_size = obj.vocab_size
+        self.unk_ids = frozenset(getattr(obj, "unk_ids", ()))
+
+    def special_tokens(self) -> list[str]:
+        fn = getattr(self._obj, "special_tokens", None)
+        return sorted(fn()) if callable(fn) else []
 
     def encode(self, text: str) -> list[int]:
         return [int(i) for i in self._obj.encode(text)]

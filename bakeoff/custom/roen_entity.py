@@ -60,6 +60,9 @@ class RoenEntityTokenizer:
             entity_tokenizer.tok.encode_special_tokens = True
         entity_tokenizer.tok.no_truncation()
 
+    def special_tokens(self) -> list[str]:
+        return sorted(t.content for t in self._ent.tok.get_added_tokens_decoder().values())
+
     def encode(self, text: str) -> list[int]:
         return self._ent.encode(text)
 

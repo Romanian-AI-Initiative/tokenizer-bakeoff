@@ -77,6 +77,8 @@ make check            # ruff + pytest + registry check (what CI runs)
 make verify-registry  # check every candidate on the Hub and load it (downloads tokenizer files, never weights)
 make corpus           # build the test corpus from the pinned sources (downloads ~620 MB once)
 make corpus-check     # rebuild elsewhere and fail if a committed corpus file would change
+make flores           # FLORES+ devtest RO/EN for parity (gated: accept its terms and log in to the Hub first)
+make results          # count every ready tokenizer whose counts are stale (JOBS=4 in parallel, ~10 min for all)
 ```
 
 ## Adding a tokenizer
@@ -103,7 +105,8 @@ Gated models (Llama 3, Gemma 3, EuroLLM-9B) run only when asked for, with a Hugg
 
 ```
 tokenizers.yaml   # candidate registry (bakeoff/registry.py validates it)
-bakeoff/          # harness: normalize.py, adapters.py, custom/, registry.py, corpus.py (done); metrics, bootstrap, run, report (coming)
+bakeoff/          # harness: normalize.py, adapters.py, custom/, registry.py, corpus.py, flores.py; words.py,
+                  #   variants.py, probes.py, metrics.py (what is counted), run.py (make results); bootstrap and report (coming)
 corpus/           # sources.yaml, manifest.jsonl, stats.json, heldout_paragraphs.sha256; data/ is built locally, not committed
 train_ref/        # quick Romanian reference BPE, later SuperBPE (M3)
 proxy/            # Phase 2: proxy models, Slurm and Apptainer for FEP (M4)

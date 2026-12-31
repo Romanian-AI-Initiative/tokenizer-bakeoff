@@ -85,3 +85,35 @@ def tiktoken_file(tmp_path_factory) -> Path:
     path = tmp_path_factory.mktemp("tt") / "ro.tiktoken"
     path.write_text("".join(f"{base64.b64encode(b).decode()} {r}\n" for b, r in ranks.items()))
     return path
+
+
+# --- A tiny test corpus, laid out like corpus/ ------------------------------------------------------
+
+CORPUS_DOCS = [
+    ("wiki-1", "wiki", "Ştefan cel Mare și-a luat cartea în 1.570,04 lei, într-o zi."),
+    ("wiki-2", "wiki", "Legea nr. 8/1996 privind dreptul de autor.\n\nArt. 1 Țara are drepturi."),
+    ("news-1", "news", "Ce faci?  Bine, mersi! Ne vedem mâine la 10:30 în București. " * 3),
+]
+
+
+def write_corpus(root: Path, docs=CORPUS_DOCS) -> Path:
+    """manifest.jsonl + data/<domain>.jsonl, as bakeoff.corpus writes them."""
+    import hashlib
+    import json
+
+    (root / "data").mkdir(parents=True, exist_ok=True)
+    rows, by_domain = [], {}
+    for i, domain, text in docs:
+        rows.append({"id": i, "domain": domain, "sha256": hashlib.sha256(text.encode()).hexdigest()})
+        by_domain.setdefault(domain, []).append({"id": i, "text": text})
+    (root / "manifest.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    for domain, recs in by_domain.items():
+        (root / "data" / f"{domain}.jsonl").write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), encoding="utf-8"
+        )
+    return root
+
+
+@pytest.fixture
+def corpus_dir(tmp_path) -> Path:
+    return write_corpus(tmp_path / "corpus")

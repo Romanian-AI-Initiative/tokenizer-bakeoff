@@ -2,8 +2,9 @@
 PYTHON ?= python3.12
 VENV   ?= .venv
 BIN    := $(VENV)/bin
+JOBS   ?= 4
 
-.PHONY: help install lock lint format test registry verify-registry corpus corpus-check check clean
+.PHONY: help install lock lint format test registry verify-registry corpus corpus-check flores results check clean
 
 help:
 	@echo "make install  create $(VENV) with the pinned versions (requirements.lock)"
@@ -15,6 +16,8 @@ help:
 	@echo "make verify-registry  check every entry on the Hub and load the ready ones (downloads tokenizer files)"
 	@echo "make corpus   build the test corpus from the pinned sources (downloads ~620 MB once)"
 	@echo "make corpus-check  rebuild the corpus elsewhere and fail if a committed file would change"
+	@echo "make flores   fetch FLORES+ devtest RO/EN (gated: needs a Hugging Face token)"
+	@echo "make results  count every ready tokenizer whose counts are stale (JOBS=$(JOBS) in parallel)"
 	@echo "make check    lint + test + registry (what CI runs)"
 
 $(BIN)/python:
@@ -51,6 +54,12 @@ corpus:
 
 corpus-check:
 	$(BIN)/python -m bakeoff.corpus --check
+
+flores:
+	$(BIN)/python -m bakeoff.flores
+
+results:
+	$(BIN)/python -m bakeoff.run --jobs $(JOBS)
 
 check: lint test registry
 

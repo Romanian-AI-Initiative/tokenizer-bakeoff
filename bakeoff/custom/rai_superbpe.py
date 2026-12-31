@@ -95,6 +95,9 @@ class SuperBPE:
             return []
         return self._stage2.encode("".join(chr(_PUA + i) for i in first), add_special_tokens=False).ids
 
+    def special_tokens(self) -> list[str]:
+        return sorted(t.content for t in self._base.get_added_tokens_decoder().values())
+
     def stage1_ids(self, ids: Sequence[int]) -> list[int]:
         out = []
         for i in ids:

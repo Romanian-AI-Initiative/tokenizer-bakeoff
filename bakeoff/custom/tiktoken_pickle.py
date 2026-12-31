@@ -73,6 +73,9 @@ class TiktokenPickle:
         self.vocab_size = self._enc.n_vocab
         self.provenance = provenance
 
+    def special_tokens(self) -> list[str]:
+        return sorted(self._enc.special_tokens_set)
+
     def encode(self, text: str) -> list[int]:
         return self._enc.encode_ordinary(text)  # special-token strings are ordinary text here
 
