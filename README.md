@@ -2,7 +2,7 @@
 
 Shared Romanian test corpus and harness for comparing tokenizers on the same data: chars/token, fertility, diacritic handling, RO/EN parity and bits per byte. Part of the Romanian AI Initiative (RAI), working group G2 (data and tokenizer); results go to G1 (model and pre-training).
 
-> **Status:** M0 (scaffold, adapters, registry) done. M1: corpus v0 built (five domains); FLORES-200 waits for a Hugging Face token. M2 (metrics) next. No results yet.
+> **Status:** M0 (scaffold, adapters, registry) and corpus v0 (five domains) done. M2: the harness counts every tokenizer and builds the report (`make results`); first results for the open tokenizers follow. The gated baselines (Llama 3, Gemma 3, EuroLLM-9B) and FLORES+ wait for a Hugging Face token.
 
 ## Why
 
@@ -14,21 +14,36 @@ Choosing the final RAI tokenizer is **not** in scope: this repo supplies the evi
 
 ## What gets measured (Phase 1)
 
-Per tokenizer × domain × variant (`original`, `normalised`, `cedilla`, `stripped`):
+Everything is counted per document ([`bakeoff/metrics.py`](bakeoff/metrics.py)) and reported per domain, as a macro average (every domain weighs the same: the headline) and a micro average (all text pooled). Every ratio comes with a 95% bootstrap interval ([`bakeoff/bootstrap.py`](bakeoff/bootstrap.py)): 1,000 replicates of the documents, resampled within each domain, from a fixed seed. Every tokenizer is scored on the same replicates, so a comparison of two tokenizers is paired and far more precise than either one's own interval.
 
 | Metric | Definition |
 | --- | --- |
-| chars/token, bytes/token | Unicode characters (UTF-8 bytes) / tokens |
-| tokens/word (fertility) | tokens / words, one fixed word regex for all tokenizers, always shown next to vocab size |
-| token reduction vs baselines | 1 − tokens(candidate) / tokens(baseline), 95% paired-bootstrap interval over documents |
-| RO/EN parity | tokens(RO) / tokens(EN) on FLORES-200 pairs |
-| exact round-trip | share of documents where `decode(encode(x)) == x` |
-| cedilla consistency | share of words where the ş-spelling and the ș-spelling give the same tokens |
-| stripped-text penalty | tokens/word on `stripped` ÷ tokens/word on `normalised` |
-| byte-fallback rate | share of tokens that are raw byte tokens |
-| embedding cost | vocab × hidden size at 768 / 1,536 / 2,048 / 3,072 |
+| chars/token, bytes/token | characters (UTF-8 bytes) ÷ tokens |
+| tokens/word (fertility) | tokens ÷ words, the same word count for every tokenizer ([word rules](#word-rules)); always shown with the vocab size |
+| reduction vs baselines | 1 − tokens ÷ the baseline's tokens on the same text (Llama 3, Gemma 3, EuroLLM-9B), paired |
+| same vocabulary size | tokens against the best tokenizer within 8% of the same vocab size, paired |
+| one token, 3+ pieces | share of word occurrences that are a single token, or split into three or more |
+| words per context | 1,024, 2,048 and 8,192 tokens ÷ tokens per word |
+| domain drift | tokens per word in the tokenizer's worst domain ÷ in its best |
+| long documents | the same numbers on the first 20,000 characters of each document, cut at a space |
+| RO/EN parity, English chars/token | on FLORES+ devtest (1,012 sentence pairs) |
+| round trip | documents that `decode(encode(x))` gives back exactly, and up to NFC and ş/ș (lossless) |
+| cedilla consistency | word occurrences with ș/ț whose ş/ţ spelling gets the same tokens, with no normaliser in front (with ours, every tokenizer scores 100%) |
+| stripped, UPPER, Title Case | tokens for the text without diacritics, in capitals, in title case, against the normalised text |
+| diacritics kept | ă â î ș ț in the decoded text ÷ in the input |
+| byte fallback, [UNK] | tokens that are not whole characters; unknown tokens |
+| numbers | tokens per number of the corpus; on 9 synthetic Romanian formats (1.570,04 · 03/09/2031 · 10:30 · 12,5% …), tokens and how consistently each format is split |
+| embedding cost | vocab × hidden size at 768 / 1,536 / 2,048 / 3,072, tied and untied; share of a 100M model (d = 768) and of a 1B one (d = 2,048) |
+| vocabulary use | share of the vocabulary the corpus uses; Rényi efficiency, α = 2.5 (Zouhar et al., 2023) |
+| speed, special tokens, licence | encoding MB/s (a rough guide); chat, tool-call and fill-in-the-middle tokens |
 
-Special tokens (BOS/EOS) are never added when counting.
+Text variants: `original` (as the sources have it), `normalised` (what every number uses unless it says otherwise), `cedilla`, `stripped`, `upper` and `title`, all generated from the same documents. No special tokens (BOS/EOS) are added when counting, and special-token strings in the text are encoded as plain text.
+
+### Word rules
+
+The headline word count takes runs of letters, hyphen-joined forms as one word (și-a, Cluj-Napoca), and numbers as words (1.570,04). Earlier RAI reports counted words differently: anything between whitespace (ciprianursu_, George Deac), `\w+` (Kamvia), letters only (pax). The report gives tokens per word under all four rules, so each report's numbers can be matched. On corpus v0 the word counts differ by up to 5% overall and 9% on legal text; the order of the tokenizers barely changes.
+
+Morphological alignment on karina's set comes with M3, bits per byte with Phase 2.
 
 ## Normalisation
 
@@ -65,7 +80,7 @@ The `cedilla` and `stripped` corpus variants are generated from the normalised t
 - **news and forums** come from FineWeb-2's Romanian test split, which FineWeb-2 keeps out of its own training split. Sites are matched with their subdomains; the site lists are in `sources.yaml` for G2 to edit. Nothing is crawled here.
 - **Mojibake** (Romanian read with the wrong code page, e.g. "informeazã", "ºtiinþã", "È™i") is dropped from the web domains and counted: 1 forum page. It isn't applied to Wikipedia and Wikisource, where the only hits are real Icelandic names and Aromanian spelling.
 - **In the whole FineWeb-2 test split** (45,783 pages): 37% contain cedilla letters, 21% of pages with 500+ letters have no Romanian diacritics at all, and 0.4% are mojibake by the rule above. In the selected domains, news pages are 50% with cedillas and 22% without diacritics; forum pages 32% and 28%.
-- **Not yet in:** FLORES-200 devtest for RO/EN parity (gated on the Hub with automatic approval: needs a token) and karina's linguistic set.
+- **Not yet in:** FLORES+ devtest (the maintained FLORES-200) for RO/EN parity (`make flores`; gated on the Hub with automatic approval: needs a token) and karina's linguistic set.
 
 ## Quick start
 
@@ -78,7 +93,8 @@ make verify-registry  # check every candidate on the Hub and load it (downloads 
 make corpus           # build the test corpus from the pinned sources (downloads ~620 MB once)
 make corpus-check     # rebuild elsewhere and fail if a committed corpus file would change
 make flores           # FLORES+ devtest RO/EN for parity (gated: accept its terms and log in to the Hub first)
-make results          # count every ready tokenizer whose counts are stale (JOBS=4 in parallel, ~10 min for all)
+make results          # count every ready tokenizer whose counts are stale (JOBS=4 in parallel, ~10 min for all), then report
+make report           # rebuild results/summary.md, metrics.json, the chart and one page per tokenizer from the counts
 ```
 
 ## Adding a tokenizer
@@ -106,11 +122,12 @@ Gated models (Llama 3, Gemma 3, EuroLLM-9B) run only when asked for, with a Hugg
 ```
 tokenizers.yaml   # candidate registry (bakeoff/registry.py validates it)
 bakeoff/          # harness: normalize.py, adapters.py, custom/, registry.py, corpus.py, flores.py; words.py,
-                  #   variants.py, probes.py, metrics.py (what is counted), run.py (make results); bootstrap and report (coming)
+                  #   variants.py, probes.py, metrics.py (what is counted), run.py (counting), bootstrap.py,
+                  #   report.py and chart.py (the report)
 corpus/           # sources.yaml, manifest.jsonl, stats.json, heldout_paragraphs.sha256; data/ is built locally, not committed
 train_ref/        # quick Romanian reference BPE, later SuperBPE (M3)
 proxy/            # Phase 2: proxy models, Slurm and Apptainer for FEP (M4)
-results/          # results/<tokenizer>/<date>.json and summary.md (M2)
+results/          # summary.md, metrics.json, the chart; <tokenizer>/counts.json.gz (the counts) and README.md
 tests/
 ```
 
