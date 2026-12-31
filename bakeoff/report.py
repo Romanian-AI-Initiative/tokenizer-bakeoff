@@ -376,9 +376,9 @@ def summary(corpus: Corpus, rows: list[Row], reg: Registry, warnings: list[str])
         f"{corpus.docs[dense] / corpus.n:.0%} of the documents but {by_dom[dense] / chars:.0%} of the characters). "
         "Micro averages (all text pooled) are on each tokenizer's page.",
         f"- **Intervals** are 95%, from {corpus.bs.replicates:,} bootstrap replicates of the documents, resampled "
-        f"within each domain (seed {SEED}). One tokenizer's interval is wide: it includes which documents happen "
-        "to be in the corpus. Two tokenizers compared on the same resampled documents (paired) differ far more "
-        "precisely: see [Same vocabulary size](#same-vocabulary-size).",
+        f"within each domain (seed {SEED}, numpy {_numpy()}). One tokenizer's interval is wide: it includes which "
+        "documents happen to be in the corpus. Two tokenizers compared on the same resampled documents (paired) "
+        "differ far more precisely: see [Same vocabulary size](#same-vocabulary-size).",
         f"- **Libraries**: {_versions(rows)}; metrics version {rows[0].counts['metrics_version']}; "
         f"counted {', '.join(dates)}.",
         "",
@@ -974,6 +974,12 @@ def _jsonable(x: Any) -> Any:
     return x
 
 
+def _numpy() -> str:
+    import numpy
+
+    return numpy.__version__
+
+
 def metrics_json(corpus: Corpus, rows: list[Row]) -> str:
     doc = {
         "format": 1,
@@ -985,6 +991,7 @@ def metrics_json(corpus: Corpus, rows: list[Row]) -> str:
             "seed": corpus.bs.seed,
             "level": 0.95,
             "stratified_by": "domain",
+            "numpy": _numpy(),  # the random stream behind the intervals
         },
         "estimates": "[value, low, high]; micro pools all documents, macro weighs domains equally",
         "tokenizers": {
