@@ -50,6 +50,14 @@ class TokenizerAdapter(Protocol):
 # Files a tokenizer can need on the Hugging Face Hub. Model weights never match, so loading a
 # tokenizer never downloads a model.
 HF_TOKENIZER_PATTERNS = ("*.json", "*.model", "*.txt", "*.tiktoken", "*.vocab")
+
+# Short texts on which an `hf` tokenizer must agree with its own files (HFAdapter.disagreements):
+# diacritics and cedillas, capitals, numbers, blank lines, runs of spaces and tabs, CRLF, code.
+CONSISTENCY_PROBES = (
+    "Ștefan cel Mare și-a luat cartea. ÎNTR-O ZI, Ţara a plătit 1.570,04 lei pe 03/09/2031.",
+    "Primul paragraf.\n\nAl doilea,  cu două spații\tși un tab.\r\nLinie nouă: x = f(y)  # cod",
+    "  spații la început, NBSP\u00a0aici și la sfârșit  ",
+)
 WEIGHT_PATTERNS = ("*.safetensors", "*.bin", "*.pt", "*.pth", "*.gguf", "*.onnx", "*.h5", "*.msgpack")
 
 
@@ -186,6 +194,7 @@ class HFAdapter(_Base):
             local = Path(snapshot_download(source, revision=revision, allow_patterns=patterns))
             rev = _snapshot_revision(local) or revision
         super().__init__(name, {"source": source, "revision": rev, "files": hash_tree(local)})
+        self._dir = local
         self._tok = AutoTokenizer.from_pretrained(str(local), trust_remote_code=trust_remote_code)
         self._tok.model_max_length = 1 << 62  # counting only: never warn about or truncate long documents
         self.vocab_size = len(self._tok)
@@ -195,6 +204,35 @@ class HFAdapter(_Base):
 
     def decode(self, ids: Sequence[int]) -> str:
         return self._tok.decode(list(ids), skip_special_tokens=False, clean_up_tokenization_spaces=False)
+
+    def disagreements(self, texts: Sequence[str] = CONSISTENCY_PROBES) -> list[str]:
+        """Where transformers' tokenizer differs from the tokenizer files in its own snapshot.
+
+        transformers 5 rebuilds some tokenizers from their class instead of loading tokenizer.json
+        as it is, and can drop a normalizer or split added tokens (LLMic, Salamandra and umT5 did).
+        Compares ids with tokenizer.json and, as ids may be offset (XLM-R), token counts with any
+        SentencePiece .model file. Empty when they agree; the registry entry should otherwise
+        load the original file with kind tokenizers_json or sentencepiece.
+        """
+        from tokenizers import Tokenizer
+
+        out = []
+        if (tj := self._dir / "tokenizer.json").is_file():
+            raw = Tokenizer.from_file(str(tj))
+            raw.encode_special_tokens = True
+            raw.no_truncation()
+            raw.no_padding()
+            bad = [i for i, t in enumerate(texts) if self.encode(t) != raw.encode(t, add_special_tokens=False).ids]
+            if bad:
+                out.append(f"transformers and tokenizer.json give different ids on probe texts {bad}")
+        for model in sorted(self._dir.glob("*.model")):
+            import sentencepiece as spm
+
+            sp = spm.SentencePieceProcessor(model_file=str(model))
+            bad = [i for i, t in enumerate(texts) if len(self.encode(t)) != len(sp.encode(t))]
+            if bad:
+                out.append(f"transformers and {model.name} give different token counts on probe texts {bad}")
+        return out
 
 
 class TokenizersJSONAdapter(_Base):

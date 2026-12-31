@@ -231,3 +231,25 @@ def test_utf8_bytes_counts_bytes():
     tok = CustomAdapter("utf8-bytes", "bakeoff.custom.utf8_bytes:load")
     assert len(tok.encode("ș")) == len("ș".encode()) == 2
     assert tok.decode(tok.encode("ș")[:1]) == "\ufffd"
+
+
+def test_hf_agrees_with_its_own_files(lossless):
+    assert lossless["hf"].disagreements() == []
+
+
+def test_hf_disagreement_with_its_files_is_reported(hf_dir, sp_model, tmp_path):
+    """transformers 5 rebuilt LLMic, Salamandra and umT5 differently from their files; verify must say so."""
+    import json
+    import shutil
+
+    local = tmp_path / "hf"
+    shutil.copytree(hf_dir, local)
+    tok = HFAdapter("drift", str(local))
+    spec = json.loads((local / "tokenizer.json").read_text(encoding="utf-8"))
+    spec["normalizer"] = {"type": "Lowercase"}  # what transformers would have dropped
+    (local / "tokenizer.json").write_text(json.dumps(spec), encoding="utf-8")
+    shutil.copy(sp_model, local / "tokenizer.model")
+    found = tok.disagreements()
+    assert len(found) == 2
+    assert "tokenizer.json give different ids" in found[0]
+    assert "tokenizer.model give different token counts" in found[1]

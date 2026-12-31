@@ -265,7 +265,7 @@ def verify(registry: Registry, names: Sequence[str] | None = None, load: bool = 
     """
     from huggingface_hub import HfApi
 
-    from bakeoff.adapters import load_adapter
+    from bakeoff.adapters import HFAdapter, load_adapter
 
     api, problems = HfApi(), []
     entries = [registry.get(n) for n in names] if names else registry.tokenizers
@@ -298,6 +298,8 @@ def verify(registry: Registry, names: Sequence[str] | None = None, load: bool = 
                 continue
             if e.get("vocab_size") != tok.vocab_size:
                 problems.append(f"{name}: vocab_size is {tok.vocab_size}, registry says {e.get('vocab_size')}")
+            if isinstance(tok, HFAdapter):
+                problems += [f"{name}: {m}" for m in tok.disagreements()]
     return problems
 
 

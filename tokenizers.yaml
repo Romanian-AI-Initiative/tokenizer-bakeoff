@@ -321,18 +321,21 @@ tokenizers:
     notes: Byte-level Unigram, 128k. Cedilla build (see above).
 
   - name: llmic
-    kind: hf
-    source: faur-ai/LLMic
+    kind: tokenizers_json
+    repo: faur-ai/LLMic
+    filename: tokenizer.json
     revision: 2ac852f7ee86ece68081fd43febc8fe824afe861
+    sha256: 436f34a42dff0a92a84c911cfe483b60008640ab1a2a42bb79931fcd06fb8de2
     status: ready
     group: ro-native
     licence: apache-2.0
     vocab_size: 128000
     homepage: https://huggingface.co/faur-ai/LLMic
     notes: >-
-      Lossy: its byte-level vocabulary lacks some single bytes (ASCII "M" and "S" among them) and
-      has no byte fallback, so those characters are dropped ("Mare Suceava" decodes as
-      " are uceava"). Diacritics survive. Included to show the failure in the round-trip check.
+      Lossy by design: its normalizer lowercases and strips accents (NFD, StripAccents, NFKC,
+      Lowercase), so "Ștefan cel Mare" decodes as " stefan cel mare", and it adds spaces around
+      newlines. Loaded from tokenizer.json directly: transformers 5 (GPTNeoXTokenizer) drops that
+      normalizer and gives 54% more tokens, which LLMic never produced.
 
   # Earlier Romanian-only and Romanian-English tokenizers, requested in the G2 thread as the fair
   # comparison for the RO-native candidates (same language focus, smaller vocabularies).
@@ -666,14 +669,21 @@ tokenizers:
 
   # --- European ------------------------------------------------------------------------------------
   - name: salamandra
-    kind: hf
-    source: BSC-LT/salamandra-2b
+    kind: sentencepiece
+    repo: BSC-LT/salamandra-2b
+    filename: tokenizer.model
     revision: f3a6092c93948fea08ab618388d7b78c40ad63df
+    sha256: ab94ddf46d14f0279254858d53770c5319c5129d47291ee2bada530271cb1292
     status: ready
     group: european
     licence: apache-2.0
     vocab_size: 256000
     homepage: https://huggingface.co/BSC-LT/salamandra-2b
+    notes: >-
+      The original SentencePiece model. transformers 5 (LlamaTokenizer) splits its whitespace
+      tokens ("\n\n", "\t\t") into bytes, 1.4% more tokens. The repo's tokenizer.json agrees with
+      this model except that it marks a document's first word as word-initial (at most a token or
+      two per document, under 0.01% in all).
 
   - name: eurollm-9b
     kind: hf
@@ -748,9 +758,9 @@ tokenizers:
     vocab_size: 131072
     homepage: https://huggingface.co/mistralai/Mistral-Nemo-Base-2407
     notes: >-
-      Tekken, loaded from its Hugging Face tokenizer.json. transformers warns about an incorrect
-      regex and suggests fix_mistral_regex=True; for this revision the fix leaves the split
-      pattern unchanged, so the default load is used.
+      Tekken, loaded from its Hugging Face tokenizer.json, whose split pattern is exactly the one in
+      the official tekken.json: on 403 test texts it gives the same ids as tekken.json run through
+      tiktoken. transformers' "incorrect regex" warning (fix_mistral_regex) is a false alarm here.
 
   - name: gemma-2
     kind: sentencepiece
@@ -794,17 +804,21 @@ tokenizers:
     notes: SentencePiece Unigram (XLM-R). Its normaliser drops newlines and repeated spaces, so exact round-trip fails.
 
   - name: umt5
-    kind: hf
-    source: google/umt5-base
+    kind: sentencepiece
+    repo: google/umt5-base
+    filename: spiece.model
     revision: 0de9394d54f8975e71838d309de1cb496c894ab9
+    sha256: e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458
     status: ready
     group: multilingual
     licence: apache-2.0
-    vocab_size: 256300
+    vocab_size: 256000
     homepage: https://huggingface.co/google/umt5-base
     notes: >-
-      SentencePiece Unigram (umT5). Drops newlines and repeated spaces, so exact round-trip fails.
-      transformers prints the same spurious fix_mistral_regex warning as for mistral-nemo.
+      The original SentencePiece Unigram model; newlines and tabs go to byte tokens, so it
+      round-trips. The model also reserves 300 sentinel ids (<extra_id_*>) that plain text never
+      uses. transformers 5 (T5Tokenizer) deletes newlines and tabs (6.6% fewer tokens), and the
+      repo's tokenizer.json turns them into <unk>.
 
   # --- Reference -----------------------------------------------------------------------------------
   - name: utf8-bytes
