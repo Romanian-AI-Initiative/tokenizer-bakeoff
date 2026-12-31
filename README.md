@@ -95,7 +95,7 @@ Candidates live in [`tokenizers.yaml`](tokenizers.yaml). Add yours with a pull r
     notes: What it is and how it was trained.
 ```
 
-A `tokenizer.json` or SentencePiece file can also come from a URL (pinned with `sha256`) or from a file in a Hub repo or Space (`repo`, `filename`, `revision`). Every source must be pinned, so each result can be traced to the exact tokenizer files. A format none of the kinds can load gets a small adapter in `bakeoff/custom/` (see `utf8_bytes.py`). Two exist already: `tiktoken_pickle.py` reads a nanochat `tokenizer.pkl` without running any code from the file, and `roen_entity.py` runs Kamvia's clitic units from a pinned, hash-checked `clitics.py`. Run `make check` and `make verify-registry` before opening the PR.
+A `tokenizer.json` or SentencePiece file can also come from a URL (pinned with `sha256`) or from a file in a Hub repo or Space (`repo`, `filename`, `revision`). Every source must be pinned, so each result can be traced to the exact tokenizer files. A format none of the kinds can load gets a small adapter in `bakeoff/custom/` (see `utf8_bytes.py`). Three exist already: `tiktoken_pickle.py` reads a nanochat `tokenizer.pkl` without running any code from the file, `roen_entity.py` runs Kamvia's clitic units from a pinned, hash-checked `clitics.py`, and `rai_superbpe.py` runs George Deac's two-stage SuperBPE (a `tokenizer.json` plus cross-word merge rules) with a re-implementation of its second stage, so no code from that repo runs. On pax's held-out documents it gives exactly the token counts published for all 12 variants, as do our adapters for `rai-bpe-*`, `neurograf-80k`, `qwen3`, `mistral-nemo` and `gemma-2`. Run `make check` and `make verify-registry` before opening the PR.
 
 Gated models (Llama 3, Gemma 3, EuroLLM-9B) run only when asked for, with a Hugging Face token and their licences accepted.
 
@@ -130,6 +130,7 @@ This harness reuses and builds on earlier RAI work:
 - **Leonard Hrihoreanu**: the RAI source register (`rai-data-sources`), whose IDs each source cites.
 - **pixel_core**: FLORES-200 RO/EN parity framing.
 - **Kamvia** ([roen](https://github.com/Kamvia/roen), [rai-lab report](https://github.com/Kamvia/rai-lab/tree/feat/g2-roen-tokenizer/tokenization)): RO–EN tokenizers and benchmark, the clitic-unit code `roen_entity.py` runs, and most of the candidate list.
+- **George Deac** ([RAI SuperBPE](https://github.com/GeorgeDeac/RAI-superBPE-tokenizer)): the 12 two-stage SuperBPE tokenizers; `rai_superbpe.py` re-implements their second stage from `runtime.py` (Apache-2.0), and their published counts on pax's held-out set cross-check our adapters.
 - **Neurograf v1** ([arXiv 2610.13134](https://arxiv.org/abs/2610.13134), §3): chars/token methodology and the Romanian byte premium.
 
 ## Licence

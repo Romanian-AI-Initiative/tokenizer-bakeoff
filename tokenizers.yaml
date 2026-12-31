@@ -429,6 +429,230 @@ tokenizers:
     homepage: https://huggingface.co/stefaniancu/rost-tok-bilingual
     notes: Romanian-English.
 
+  # George Deac's RAI SuperBPE (https://github.com/GeorgeDeac/RAI-superBPE-tokenizer, Apache-2.0):
+  # a byte-level BPE (stage 1) plus learned merges of neighbouring tokens, across spaces too
+  # (stage 2), 96,000 ids in all. A/B/C split them 64k+32k, 80k+16k, 88k+8k. ro65/ro70: the
+  # Romanian share of the training characters (the rest mostly English and code); the Romanian is
+  # from the FineWeb-2 and HPLT *train* splits, with pax's held-out documents excluded. std: pax's
+  # split rules; dh: Romanian digit and hyphen rules (digits in threes, "Și-a" kept whole).
+  # bakeoff.custom.rai_superbpe runs the two stages and reproduces the published counts on pax's
+  # held-out set exactly. ro70-std-* against rai-bpe-96k (same data and rules, one stage) shows
+  # what stage 2 adds.
+  - name: rai-superbpe-ro65-dh-a
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro65-digits-hyphens-a
+      sha256:
+        stage1.json: 1d6320306faedda98f3c43da9458115b09124e5cfc0c71e97b510ef8239c0f98
+        rules.tsv: 2ad61b8eb9c072ffb16158385e25ddfab3a5aeff8e50146afccd336e0a657c80
+        manifest.json: 1c4777025d5b5f7ef908be2cf5f6adbf0d26a3b20d41ceedc9c5d050a0d4afff
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 64k + 32k merges; Hub subfolder variants/ro65-digits-hyphens-a; GitHub models/quota-both-A.
+
+  - name: rai-superbpe-ro65-dh-b
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      sha256:
+        stage1.json: e635bd63d37061f0805ed1f0cbd3ecb96aad2c026b08c79334f145bc2c4becea
+        rules.tsv: 0385523b257b63c58b7f306253cfdd7a213f0f02a84de7952d63cd2df41f5cd1
+        manifest.json: 2363277257a38463e11dbef903825c12442f1d7604c9e2a3719252c54c69d3fc
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: SuperBPE B, the author's default. 80k + 16k merges; Hub root; GitHub models/quota-both-B.
+
+  - name: rai-superbpe-ro65-dh-c
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro65-digits-hyphens-c
+      sha256:
+        stage1.json: b12bbddd568312f41c0512c163f2999dbdb3d16df468bf00800fecd3bb0e144a
+        rules.tsv: e4a1347d62db0ce788157ce749b0c8f83d070a80d3bd3a8c33931aa7c04efd3c
+        manifest.json: bf569cdead037c778f2d4db850bc542cf99edf89b7c4a4167fa252f981f5c87c
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 88k + 8k merges; Hub subfolder variants/ro65-digits-hyphens-c; GitHub models/quota-both-C.
+
+  - name: rai-superbpe-ro65-std-a
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro65-standard-a
+      sha256:
+        stage1.json: 8d49f9a0a8a3571d99f761c9556bba634f5d4342253a80872fcef25b0239ab5b
+        rules.tsv: 3d9a27d0c77fa8010d7cafb213d52ef06ef777de277736c237cb095564806b3f
+        manifest.json: 67573cd870053200b9211c1f4c732a9a34f877729781d624dc6d513a3faaff48
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 64k + 32k merges; Hub subfolder variants/ro65-standard-a; GitHub models/quota-baseline-A.
+
+  - name: rai-superbpe-ro65-std-b
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro65-standard-b
+      sha256:
+        stage1.json: 1b7a373362f94a125b8477d539d50693499b08c0f04b100e700b3d011ce3658d
+        rules.tsv: fbe2140d1844560d6057429a0bf8d772b36fef723457e1eadb3819a3226f168b
+        manifest.json: 921dcedd601f9f4c991d5f7428484e0b0a2ddb8cecdcc0d2fb234acffbb54211
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 80k + 16k merges; Hub subfolder variants/ro65-standard-b; GitHub models/quota-baseline-B.
+
+  - name: rai-superbpe-ro65-std-c
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro65-standard-c
+      sha256:
+        stage1.json: 94f2f20d8e92870e208bdda3bda9ae486686c092e52a151007dfbc9377f32ef3
+        rules.tsv: 327395b9a5130d59677a3bbd8c7e8f9ef0afcbfeeab1a074960cf45e68082fe9
+        manifest.json: 3fdc7ab366b9be928bdb25a2bbb16c05541013bb47bbcdc88543b4890e2bd5d1
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 88k + 8k merges; Hub subfolder variants/ro65-standard-c; GitHub models/quota-baseline-C.
+
+  - name: rai-superbpe-ro70-dh-a
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro70-digits-hyphens-a
+      sha256:
+        stage1.json: 716a0e993bb105a4388b0d3de7054c633b4362021d9e835cccdc3472ded696ab
+        rules.tsv: a4526fc254b2856d860ff53c2d1855ef973573a85882c287989d7ba1452e83c8
+        manifest.json: bb3596a3cd76dbc0a8270e1398bb7c475f9e2fc5107e15a168454165f6c8d12c
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 64k + 32k merges; Hub subfolder variants/ro70-digits-hyphens-a; GitHub models/ro70-both-A.
+
+  - name: rai-superbpe-ro70-dh-b
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro70-digits-hyphens-b
+      sha256:
+        stage1.json: 1e13c1934faed80776785b1e0a01d7e061eb298eaf030f4cf20f722dc417ba97
+        rules.tsv: 1a466f038bda45307a1705fbd08b720ce6a2909525056adb57a518c39bb91fc1
+        manifest.json: b3924737c1d340da7000acd74fd0c4089b744a005cec2ea5bc8d7c4e1cad476d
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 80k + 16k merges; Hub subfolder variants/ro70-digits-hyphens-b; GitHub models/ro70-both-B.
+
+  - name: rai-superbpe-ro70-dh-c
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro70-digits-hyphens-c
+      sha256:
+        stage1.json: 3845b43aeb5527c6391879ffe335be64c6a26911ec0c30287006041fd09dafa6
+        rules.tsv: 1f928dd70fce4143a0b0aadaf4217da9184dde6e2afc6e3e889bae765bf79cdd
+        manifest.json: d704144eea2753aa12ac9460091fdb77bacb83e24b1cfc5f660441186b848a42
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 88k + 8k merges; Hub subfolder variants/ro70-digits-hyphens-c; GitHub models/ro70-both-C.
+
+  - name: rai-superbpe-ro70-std-a
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro70-standard-a
+      sha256:
+        stage1.json: ec296bef9fe8376093e763f9184ae5f0442c1054afe4c39e291b85d88745ea72
+        rules.tsv: 2b8c51eaaa3374cce9c9d458106abb4354eb1e37b329e123fce1973476000eac
+        manifest.json: 2c2f8821f66959078593581769e720293ef3b2c0c66af2f88637db167ebf3dfd
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 64k + 32k merges; Hub subfolder variants/ro70-standard-a; GitHub models/ro70-baseline-A.
+
+  - name: rai-superbpe-ro70-std-b
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro70-standard-b
+      sha256:
+        stage1.json: cd37b498ae3fc0e6b50abf4cab5ae303bd1990b5ed4262f3fb58a4545c759381
+        rules.tsv: 317fff8cc8358059add98b841b0b29a50a6c3bbe9f29820862304be2cf479132
+        manifest.json: a744608f0392f173b86fe86845f3122c96b47a3e3d47c545e3c705f73ef55b81
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 80k + 16k merges; Hub subfolder variants/ro70-standard-b; GitHub models/ro70-baseline-B.
+
+  - name: rai-superbpe-ro70-std-c
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663
+      subfolder: variants/ro70-standard-c
+      sha256:
+        stage1.json: 66573dbe601ae98576451909f7afe944fc7faaffea49cdd54aeaa5c3f05fa5e6
+        rules.tsv: 88dcd602006c916aea2af5d1bd0251a3ac2b16eaa35be209d21fee3ecc91ab1e
+        manifest.json: 456513e2493603feb08322338ec11ac6c86609632995d4e657895c15c8251449
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 96000
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: 88k + 8k merges; Hub subfolder variants/ro70-standard-c; GitHub models/ro70-baseline-C.
+
   - name: robaselm
     kind: hf
     status: planned

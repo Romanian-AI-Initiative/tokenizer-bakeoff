@@ -242,12 +242,18 @@ def load_registry(path: str | Path = DEFAULT_PATH) -> Registry:
 # --- Verification against the Hub (network; maintainers, not CI) -----------------------------------
 
 
-def _hub_target(e: dict) -> tuple[str, str] | None:
-    """(repo id, repo type) of an entry that comes from the Hub, else None."""
+def _hub_target(e: dict) -> tuple[str, str, str] | None:
+    """(repo id, repo type, revision) of an entry that comes from the Hub, else None.
+
+    A custom entry counts when its options name a Hub repo and revision (rost-tok, rai-superbpe).
+    """
     if e["kind"] == "hf" and HUB_ID_RE.match(e["source"]) and not e["source"].startswith(LOCAL_PREFIXES):
-        return e["source"], "model"
+        return e["source"], "model", e["revision"]
     if e.get("repo"):
-        return e["repo"], e.get("repo_type", "model")
+        return e["repo"], e.get("repo_type", "model"), e["revision"]
+    opts = e.get("options") or {}
+    if e["kind"] == "custom" and opts.get("repo") and opts.get("revision"):
+        return opts["repo"], opts.get("repo_type", "model"), opts["revision"]
     return None
 
 
@@ -268,14 +274,14 @@ def verify(registry: Registry, names: Sequence[str] | None = None, load: bool = 
         if e["status"] == "planned":
             continue
         if target := _hub_target(e):
-            repo, repo_type = target
+            repo, repo_type, revision = target
             try:
-                info = api.repo_info(repo, revision=e["revision"], repo_type=repo_type)
+                info = api.repo_info(repo, revision=revision, repo_type=repo_type)
             except Exception as exc:  # any Hub failure (404, auth, network) is one problem; check the rest
-                problems.append(f"{name}: cannot read {repo}@{e['revision']} on the Hub ({type(exc).__name__})")
+                problems.append(f"{name}: cannot read {repo}@{revision} on the Hub ({type(exc).__name__})")
                 continue
-            if info.sha != e["revision"]:
-                problems.append(f"{name}: revision resolves to {info.sha}, not {e['revision']}")
+            if info.sha != revision:
+                problems.append(f"{name}: revision resolves to {info.sha}, not {revision}")
             gated = bool(getattr(info, "gated", False))
             if gated != (e["status"] == "gated"):
                 problems.append(f"{name}: the Hub says gated={getattr(info, 'gated', False)}, status is {e['status']}")
