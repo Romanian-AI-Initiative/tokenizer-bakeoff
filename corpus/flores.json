@@ -1,0 +1,18 @@
+{
+  "source": "datasets/openlanguagedata/flores_plus",
+  "revision": "678db6d442be1fba659c835c24dffb50e079ce38",
+  "split": "devtest",
+  "licence": "CC BY-SA 4.0",
+  "files": {
+    "ro": {
+      "path": "devtest/ron_Latn.jsonl",
+      "sha256": "4dd6d31abf031c1550a1ca85577d98d5b5ccacb748c97b95cd6dd232c2cd8cdd"
+    },
+    "en": {
+      "path": "devtest/eng_Latn.jsonl",
+      "sha256": "afa116a2ffb7de95aa320c11c229301d76a8108cba3125744c10304ffaa128bd"
+    }
+  },
+  "pairs": 1012,
+  "pairs_sha256": "f158495efc2c5d72c79445dcb72cdbf24d984ed450ef5ff90da9a7ba250a48ec"
+}
