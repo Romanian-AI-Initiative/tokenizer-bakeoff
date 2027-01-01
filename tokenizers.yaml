@@ -738,6 +738,16 @@ tokenizers:
     homepage: https://huggingface.co/google/gemma-3-4b-pt
     notes: Gated (manual approval). ~262k vocabulary (not yet checked here).
 
+  - name: qwen2.5
+    kind: hf
+    source: Qwen/Qwen2.5-0.5B-Instruct
+    revision: 7ae557604adf67be50417f59c2c2f167def9a775
+    status: ready
+    group: multilingual
+    licence: apache-2.0
+    vocab_size: 151665
+    notes: Small open multilingual reference for local inference experiments in RAI Inference Lab.
+
   - name: qwen3
     kind: hf
     source: Qwen/Qwen3-8B
