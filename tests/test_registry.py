@@ -66,13 +66,31 @@ def test_superbpe_coverage_profiles_keep_the_original_b_fit():
         assert entry["entrypoint"] == "bakeoff.custom.rai_superbpe:load"
         opts = entry["options"]
         assert opts["repo"] == original["repo"]
-        assert reg.COMMIT_RE.fullmatch(opts["revision"])
+        assert opts["revision"] == "657b5142be022168fb9cb010163883ca323859c1"
         assert opts["subfolder"] == f"variants/ro65-digits-hyphens-b-{mode}"
         for filename in ("stage1.json", "rules.tsv"):
             assert opts["sha256"][filename] == original["sha256"][filename]
         assert reg.SHA256_RE.fullmatch(opts["sha256"]["manifest.json"])
         manifests.add(opts["sha256"]["manifest.json"])
     assert len(manifests) == 3
+
+
+def test_superbpe_unicode_regional_pins_the_v14_root():
+    r = reg.load_registry()
+    name = "rai-superbpe-ro65-dh-b"
+    original = r.get(name)["options"]
+    entry = r.get(f"{name}-unicode-regional")
+    assert entry["status"] == "ready" and entry["vocab_size"] == 98_304
+    assert entry["entrypoint"] == "bakeoff.custom.rai_superbpe:load"
+    opts = entry["options"]
+    assert opts["repo"] == original["repo"]
+    assert opts["revision"] == "1c0b3c328aaf5511ea83e328bd99c0dac30a77ac"
+    assert "subfolder" not in opts
+    hashes = opts["sha256"]
+    assert hashes["stage1.json"] == original["sha256"]["stage1.json"]
+    for filename in ("rules.tsv", "manifest.json"):
+        assert reg.SHA256_RE.fullmatch(hashes[filename])
+        assert hashes[filename] != original["sha256"][filename]
 
 
 def test_cli_validates(tmp_path, capsys):

@@ -99,20 +99,26 @@ make report           # rebuild results/summary.md, metrics.json, the chart and 
 
 ### Comparing SuperBPE B profiles
 
-The registry keeps all 12 original RAI SuperBPE fits at [their pinned revision](https://huggingface.co/XooR/RAI-superBPE-tokenizer/tree/2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663). Two [additional profiles](https://huggingface.co/XooR/RAI-superBPE-tokenizer/tree/657b5142be022168fb9cb010163883ca323859c1/variants) share B's 80,000 stage-1 ids and 16,000 learned merges. They differ in how they handle adjacent tokens that split a UTF-8 character.
+The registry keeps the [12 original fits](https://huggingface.co/XooR/RAI-superBPE-tokenizer/tree/2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663) and [two earlier coverage profiles](https://huggingface.co/XooR/RAI-superBPE-tokenizer/tree/657b5142be022168fb9cb010163883ca323859c1/variants) at their original revisions. The [v1.4.0 default](https://huggingface.co/XooR/RAI-superBPE-tokenizer/tree/1c0b3c328aaf5511ea83e328bd99c0dac30a77ac) has its own entry. All four profiles below share the same 80,000 stage-1 IDs and 16,000 learned SuperBPE merges.
 
-| Registry name | Vocabulary | Treatment of split characters |
-| --- | ---: | --- |
-| `rai-superbpe-ro65-dh-b` | 96,000 | Original B, pinned to the Hub root at its earlier revision |
-| `rai-superbpe-ro65-dh-b-unicode` | 96,512 | Adds 512 lower-priority merges, each joining two fragments into one complete token |
-| `rai-superbpe-ro65-dh-b-reuse` | 96,000 | Replaces 311 possible fragment pairs after merging, each with two complete tokens using existing ids |
+| Tokenizer | Registry name | Vocabulary | What changes after the shared merges |
+| --- | --- | ---: | --- |
+| SuperBPE B | `rai-superbpe-ro65-dh-b` | 96,000 | No further changes |
+| SuperBPE B Reuse | `rai-superbpe-ro65-dh-b-reuse` | 96,000 | Repairs 311 possible fragment pairs using two existing IDs per pair |
+| SuperBPE B Unicode | `rai-superbpe-ro65-dh-b-unicode` | 96,512 | Adds 512 merges that complete split UTF-8 characters |
+| SuperBPE B Unicode + regional | `rai-superbpe-ro65-dh-b-unicode-regional` | 98,304 | Keeps those 512 merges and adds 1,280 Unicode and 512 regional merges |
 
-Reuse preserves token counts, so compare **byte fallback** to see its effect. Both profiles preserve the bytes produced by stage 1. Its saved normaliser applies NFC and maps Romanian cedillas, and literal control strings count as ordinary text.
+`ro65` means Romanian sources supplied 65% of the **base training characters**. The final 512 regional merges used a [separate sample of 325 articles across six Wikipedia editions](https://github.com/GeorgeDeac/RAI-superBPE-tokenizer/blob/v1.4.0/docs/training-data.md#regional-pair-training). All 18,304 merges in the v1.4.0 release run in the same second stage.
 
-After building the corpus, use this command to compare all three.
+Compare **byte fallback** as well as token counts. SuperBPE B Reuse changes where tokens split without changing their number. All four profiles preserve the bytes from stage 1, whose normaliser applies NFC and maps Romanian cedillas. Literal control strings count as ordinary text.
+
+After building the corpus, compare the four profiles and generate the report.
 
 ```bash
-python -m bakeoff.run --only rai-superbpe-ro65-dh-b rai-superbpe-ro65-dh-b-unicode rai-superbpe-ro65-dh-b-reuse
+python -m bakeoff.run --only \
+  rai-superbpe-ro65-dh-b rai-superbpe-ro65-dh-b-reuse \
+  rai-superbpe-ro65-dh-b-unicode rai-superbpe-ro65-dh-b-unicode-regional
+python -m bakeoff.report
 ```
 
 ## Adding a tokenizer
@@ -172,7 +178,7 @@ This harness reuses and builds on earlier RAI work:
 - **Leonard Hrihoreanu**: the RAI source register (`rai-data-sources`), whose IDs each source cites.
 - **pixel_core**: FLORES-200 RO/EN parity framing.
 - **Kamvia** ([roen](https://github.com/Kamvia/roen), [rai-lab report](https://github.com/Kamvia/rai-lab/tree/feat/g2-roen-tokenizer/tokenization)): RO–EN tokenizers and benchmark, the clitic-unit code `roen_entity.py` runs, and most of the candidate list.
-- **George Deac** ([RAI SuperBPE](https://github.com/GeorgeDeac/RAI-superBPE-tokenizer)) contributed the 12 original two-stage SuperBPE fits and the B Unicode and B Reuse profiles. `rai_superbpe.py` re-implements the second stage and UTF-8 coverage rules from `runtime.py` (Apache-2.0).
+- **George Deac** ([RAI SuperBPE](https://github.com/GeorgeDeac/RAI-superBPE-tokenizer)) contributed the 12 original two-stage SuperBPE fits, SuperBPE B Reuse, SuperBPE B Unicode and SuperBPE B Unicode + regional. `rai_superbpe.py` re-implements the second stage and UTF-8 coverage rules from `runtime.py` (Apache-2.0).
 - **Neurograf v1** ([arXiv 2610.13134](https://arxiv.org/abs/2610.13134), §3): chars/token methodology and the Romanian byte premium.
 
 ## Licence

@@ -434,9 +434,10 @@ tokenizers:
 
   # George Deac's RAI SuperBPE (https://github.com/GeorgeDeac/RAI-superBPE-tokenizer, Apache-2.0):
   # a byte-level BPE (stage 1) plus learned merges of neighbouring tokens, across spaces too
-  # (stage 2). The 12 original fits split 96,000 ids (A/B/C: 64k+32k, 80k+16k, 88k+8k).
-  # Two more profiles use the same B fit with extra UTF-8 coverage. ro65/ro70: the
-  # Romanian share of the training characters (the rest mostly English and code); the Romanian is
+  # (stage 2). The 12 original fits split 96,000 IDs between stages as SuperBPE A (64k+32k),
+  # SuperBPE B (80k+16k) or SuperBPE C (88k+8k). Three more profiles extend SuperBPE B.
+  # ro65/ro70 give the Romanian share of the base training characters, excluding the separate
+  # Wikipedia sample for the 512 regional merges. The Romanian base text comes
   # from the FineWeb-2 and HPLT *train* splits, with pax's held-out documents excluded. std: pax's
   # split rules; dh: Romanian digit and hyphen rules (digits in threes, "Și-a" kept whole).
   # bakeoff.custom.rai_superbpe runs the two stages and reproduces the published counts on pax's
@@ -494,6 +495,23 @@ tokenizers:
     vocab_size: 96512
     homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
     notes: SuperBPE B Unicode adds 512 UTF-8 completion merges after the 16k learned merges.
+
+  - name: rai-superbpe-ro65-dh-b-unicode-regional
+    kind: custom
+    entrypoint: bakeoff.custom.rai_superbpe:load
+    options:
+      repo: XooR/RAI-superBPE-tokenizer
+      revision: 1c0b3c328aaf5511ea83e328bd99c0dac30a77ac
+      sha256:
+        stage1.json: e635bd63d37061f0805ed1f0cbd3ecb96aad2c026b08c79334f145bc2c4becea
+        rules.tsv: d157259560510e7dc1748b21e572963fafa48857a7e595d7ce4ff6bd00bd4e0f
+        manifest.json: e1d47c11deee5c1463b19206bf8ffa22595da3f46c5e79a717ea08b1dcf8275d
+    status: ready
+    group: ro-native
+    licence: apache-2.0
+    vocab_size: 98304
+    homepage: https://github.com/GeorgeDeac/RAI-superBPE-tokenizer
+    notes: SuperBPE B Unicode + regional (v1.4.0) stores all 16,000 base, 1,792 Unicode and 512 regional merges in rules.tsv.
 
   - name: rai-superbpe-ro65-dh-b-reuse
     kind: custom

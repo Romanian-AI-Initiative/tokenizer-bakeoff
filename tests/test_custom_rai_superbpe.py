@@ -144,6 +144,38 @@ def test_unicode_ids_follow_manifest_order(coverage_bundle):
     assert build("unicode", rows[::-1]).encode("ș é") == [first + 1, first]
 
 
+def test_unicode_regional_uses_ranked_rules_once(tmp_path):
+    # As in v1.4.0, the added rules have zero counts. Some complete a character
+    # in several steps, others merge two already complete pieces of a word.
+    base, path = make_stage1(tmp_path, [("Ġ", "a"), ("u", "c"), ("uc", "h")])
+    n = base.get_vocab_size()
+    completion = base.encode("ș").ids
+    a, b, c, d = base.encode("🙂").ids
+    left, right = base.encode(" auch").ids
+    rules = write_rules(tmp_path / "rules.tsv", [base.encode("de la").ids])
+    extra = [completion, (a, b), (n + 2, c), (n + 3, d), (left, right)]
+    with rules.open("a", encoding="utf-8") as f:
+        for x, y in extra:
+            f.write(f"{x} {y} 0 0 0\n")
+    manifest = {
+        "cutoff": n,
+        "rules": 6,
+        "vocab": n + 6,
+        "min_documents": 0,
+        "unicode_upgrade": {"source_coverage": {"mode": "unicode", "pairs": [completion]}},
+        "regional": {"source_vocab": n + 5, "extra": 1},
+    }
+    tok = SuperBPE(path, rules, manifest, {})
+    text = "de laș🙂 auch"
+    ids = tok.encode(text)
+    assert ids == [n, n + 1, n + 4, n + 5]
+    assert tok.vocab_size == n + 6
+    assert tok.stage1_ids(ids) == base.encode(text).ids
+    assert tok.decode(ids) == text
+    assert tok.decode([n + 4]) == "🙂"
+    assert tok.decode([n + 5]) == " auch"
+
+
 def test_invalid_coverage_is_rejected(coverage_bundle):
     base, build = coverage_bundle
     n = base.get_vocab_size()

@@ -5,7 +5,9 @@ and the cedilla mapping. Stage 2 (rules.tsv) merges neighbouring stage-1
 tokens, across spaces too ("de" + " la" -> "de la"): line k is the rule that makes id
 cutoff + k from two earlier ids, followed by training counts. Rules apply in rank order over the
 whole stage-1 sequence, which is BPE with stage-1 ids as the alphabet. The manifest can add
-UTF-8 completion merges (B Unicode) or two-for-two replacements after merging (B Reuse).
+UTF-8 completion merges (SuperBPE B Unicode) or two-for-two replacements after merging
+(SuperBPE B Reuse). SuperBPE B Unicode + regional stores all 18,304 merges in rules.tsv.
+Its nested source coverage describes the earlier fit and must not be applied a second time.
 
 This module re-implements the portable path of SuperBPE in src/rai_superbpe/runtime.py
 (Apache-2.0, https://github.com/GeorgeDeac/RAI-superBPE-tokenizer): every stage-1 id becomes one

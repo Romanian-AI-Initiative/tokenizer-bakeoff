@@ -23,7 +23,9 @@ contributors, licensed under the Apache License, Version 2.0.
 
 bakeoff/custom/rai_superbpe.py: the second-stage algorithm (stage-1 ids as one
 private-use character each, merged by a plain BPE model in rule order) and the
-UTF-8 coverage rules for SuperBPE B Unicode and B Reuse are
+UTF-8 coverage rules for SuperBPE B Unicode and SuperBPE B Reuse are
 re-implemented from GeorgeDeac/RAI-superBPE-tokenizer
 (https://github.com/GeorgeDeac/RAI-superBPE-tokenizer, src/rai_superbpe/runtime.py),
 licensed under the Apache License, Version 2.0. No code is copied verbatim.
+SuperBPE B Unicode + regional uses the same second-stage algorithm with
+the ranked rules from the v1.4.0 release of that tokenizer.
