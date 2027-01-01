@@ -40,7 +40,10 @@ def read_split(path: Path) -> dict[str, str]:
         row = json.loads(line)
         if "id" not in row or not isinstance(row.get("text"), str):
             raise ValueError(f"{path.name}: line {n}: expected 'id' and 'text' fields, got {sorted(row)}")
-        out[str(row["id"])] = row["text"]
+        row_id = str(row["id"])
+        if row_id in out:
+            raise ValueError(f"{path.name}: line {n}: duplicate id {row_id!r}")
+        out[row_id] = row["text"]
     return out
 
 
