@@ -1,0 +1,27 @@
+id	phenomenon	standard	variant	expected
+reg-01	register	Câte mere au rămas după ce ai mâncat 2 din cele 7 mere?	Câte mere ți-au mai rămas după ce-ai mâncat 2 din 7?	5
+reg-02	register	Ședința începe la 10:00. La ce oră începe ședința?	Ședința e de la 10:00. La cât începe?	10:00
+reg-03	register	Am cumpărat pâine și lapte. Ce produs lactat am cumpărat?	Mi-am luat pâine și lapte. Ce lactat mi-am luat?	lapte
+reg-04	register	Pachetul ajunge joi. În ce zi ajunge pachetul?	Coletul vine joi. În ce zi vine?	joi
+reg-05	register	În cutie sunt 4 creioane roșii și 3 albastre. Câte creioane sunt în total?	În cutie ai 4 creioane roșii și 3 albastre. Câte-s toate?	7
+reg-06	register	Sofia locuiește în Brașov. În ce oraș locuiește Sofia?	Sofia stă în Brașov. În ce oraș stă?	Brașov
+reg-07	register	Temperatura a coborât de la 9 la 6 grade. Cu câte grade a scăzut?	Erau 9 grade și acum sunt 6. Cu câte a scăzut?	3
+reg-08	register	Am plătit 15 lei din cei 20 de lei pe care îi aveam. Câți lei mi-au rămas?	Aveam 20 de lei și-am dat 15. Câți lei mi-au rămas?	5
+abbr-01	abbreviation	Cât fac 3 plus 4? Câte unități în total?	Cât fac 3 plus 4? Câte unit. în total?	7
+abbr-02	abbreviation	Mara are nevoie de 3 kilograme de făină. Câte kilograme îi trebuie?	Mara are nevoie de 3 kg de făină. Câte kg îi trebuie?	3
+abbr-03	abbreviation	Exercițiul numărul 8 este opțional. Ce număr are exercițiul opțional?	Exercițiul nr. 8 este opțional. Ce nr. are exercițiul opțional?	8
+abbr-04	abbreviation	Temperatura maximă mâine este de 23 de grade. Care este maxima?	Temp. max. mâine este de 23 de grade. Care este maxima?	23
+abbr-05	abbreviation	În luna februarie sunt 28 de zile în acest an. Câte zile are luna februarie?	În luna feb. sunt 28 de zile în acest an. Câte zile are luna feb.?	28
+abbr-06	abbreviation	Lista pentru mâine include caietul. Ce obiect este pe listă?	Lista pt. mâine include caietul. Ce obiect este pe listă?	caietul
+punct-01	punctuation	Mai sunt 9 locuri libere. Câte locuri sunt libere?	Mai sunt 9 locuri libere. Câte locuri sunt libere???	9
+punct-02	punctuation	Trenul pleacă la 11:15. Când pleacă trenul?	Trenul pleacă la 11:15... Când pleacă trenul?!	11:15
+punct-03	punctuation	Lia a ales mărul. Ce fruct a ales Lia?	Lia a ales mărul!! Ce fruct a ales Lia???	mărul
+punct-04	punctuation	Spectacolul e luni. În ce zi e spectacolul?	Spectacolul e luni... În ce zi e spectacolul??	luni
+punct-05	punctuation	Pixul este verde. Ce culoare are pixul?	Pixul este verde! Ce culoare are pixul??	verde
+punct-06	punctuation	Mai avem 8 ouă. Câte ouă mai avem?	Mai avem 8 ouă!!! Câte ouă mai avem?!	8
+ocr-01	ocr	Programarea este marți. În ce zi este programarea?	Prograrnarea este marți. În ce zi este programarea?	marți
+ocr-02	ocr	Biletul costă 18 lei. Câți lei costă biletul?	Biletul cos-\ntă 18 lei. Câți lei costă biletul?	18
+ocr-03	ocr	Pisica doarme pe fotoliu. Unde doarme pisica?	Pisica doarme pe fotoIiu. Unde doarme pisica?	fotoliu
+ocr-04	ocr	Informarea are loc vineri. În ce zi are loc informarea?	Inforrnarea are loc vineri. În ce zi are loc informarea?	vineri
+ocr-05	ocr	Cutia verde conține nasturi. Ce conține cutia verde?	Cutia verde con-\nține nasturi. Ce conține cutia verde?	nasturi
+ocr-06	ocr	Un autobuz oprește la muzeu. Unde oprește autobuzul?	Un autob uz oprește la muzeu. Unde oprește autobuzul?	muzeu
