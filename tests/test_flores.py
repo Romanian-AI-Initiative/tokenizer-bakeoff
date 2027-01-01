@@ -52,3 +52,9 @@ def test_bad_files_are_refused(tmp_path):
     bad = write_split(tmp_path / "bad.jsonl", [{"id": 1, "sentence": "a"}])
     with pytest.raises(ValueError, match="'id' and 'text'"):
         flores.read_split(bad)
+
+
+def test_read_split_rejects_duplicate_ids(tmp_path):
+    path = write_split(tmp_path / "ro.jsonl", [{"id": 1, "text": "a"}, {"id": "1", "text": "b"}])
+    with pytest.raises(ValueError, match=r"ro\.jsonl: line 2: duplicate id '1'"):
+        flores.read_split(path)
