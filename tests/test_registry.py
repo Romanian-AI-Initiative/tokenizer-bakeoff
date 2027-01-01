@@ -53,6 +53,28 @@ def test_committed_reference_tokenizer_loads_offline():
     assert tok.vocab_size == r.get("utf8-bytes")["vocab_size"]
 
 
+def test_superbpe_coverage_profiles_keep_the_original_b_fit():
+    r = reg.load_registry()
+    name = "rai-superbpe-ro65-dh-b"
+    original = r.get(name)["options"]
+    assert original["revision"] == "2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663"
+    assert "subfolder" not in original
+    manifests = {original["sha256"]["manifest.json"]}
+    for mode, size in (("unicode", 96512), ("reuse", 96000)):
+        entry = r.get(f"{name}-{mode}")
+        assert entry["status"] == "ready" and entry["vocab_size"] == size
+        assert entry["entrypoint"] == "bakeoff.custom.rai_superbpe:load"
+        opts = entry["options"]
+        assert opts["repo"] == original["repo"]
+        assert reg.COMMIT_RE.fullmatch(opts["revision"])
+        assert opts["subfolder"] == f"variants/ro65-digits-hyphens-b-{mode}"
+        for filename in ("stage1.json", "rules.tsv"):
+            assert opts["sha256"][filename] == original["sha256"][filename]
+        assert reg.SHA256_RE.fullmatch(opts["sha256"]["manifest.json"])
+        manifests.add(opts["sha256"]["manifest.json"])
+    assert len(manifests) == 3
+
+
 def test_cli_validates(tmp_path, capsys):
     assert reg.main([]) == 0
     assert "tokenizers (" in capsys.readouterr().out

@@ -16,16 +16,17 @@ from bakeoff.custom.rai_superbpe import SuperBPE, load, read_rules
 STAGE1_MERGES = [("d", "e"), ("Ġ", "l"), ("Ġl", "a"), ("Ġ", "o"), ("Ġ", "de")]
 
 
-def make_stage1(tmp_path: Path):
+def make_stage1(tmp_path: Path, extra_merges=()):
     from tokenizers import Tokenizer, decoders, models, pre_tokenizers
 
     specials = [f"<|c{i}|>" for i in range(rai_superbpe.SPECIALS)]
     vocab = {s: i for i, s in enumerate(specials)}
     for ch in sorted(pre_tokenizers.ByteLevel.alphabet()):
         vocab[ch] = len(vocab)
-    for a, b in STAGE1_MERGES:
+    merges = [*STAGE1_MERGES, *extra_merges]
+    for a, b in merges:
         vocab[a + b] = len(vocab)
-    tok = Tokenizer(models.BPE(vocab=vocab, merges=STAGE1_MERGES))
+    tok = Tokenizer(models.BPE(vocab=vocab, merges=merges))
     tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
     tok.decoder = decoders.ByteLevel()
     tok.add_special_tokens(specials)
@@ -88,6 +89,92 @@ def test_empty_text_and_literal_special_strings(bundle):
     ids = tok.encode("<|c5|>")
     assert 5 not in ids and len(ids) > 1  # the control string is text, not control token 5
     assert tok.decode(ids) == "<|c5|>"
+
+
+@pytest.fixture
+def coverage_bundle(tmp_path):
+    from tokenizers import normalizers
+
+    # In ByteLevel, " é" is ĠÃ©. The space merges with the first byte before the
+    # two bytes of é can merge. Without a leading space, é has its own complete id.
+    base, path = make_stage1(tmp_path, [("Ġ", "Ã"), ("Ã", "©"), ("ï", "¿")])
+    base.normalizer = normalizers.NFC()
+    base.encode_special_tokens = True
+    base.save(str(path))
+    t = base.token_to_id
+    rules = write_rules(tmp_path / "rules.tsv", [(t("de"), t("Ġla")), (t("x"), t("ĠÃ"))])
+    n = base.get_vocab_size()
+
+    def build(mode, rows, **overrides):
+        size = 2 + (len(rows) if mode == "unicode" else 0)
+        manifest = {"cutoff": n, "vocab": n + size, "rules": size, "coverage": {"mode": mode, "pairs": rows}}
+        return SuperBPE(path, rules, {**manifest, **overrides}, {})
+
+    return base, build
+
+
+@pytest.mark.parametrize("mode", ["unicode", "reuse"])
+def test_coverage_follows_learned_merges_and_preserves_bytes(coverage_bundle, mode):
+    base, build = coverage_bundle
+    n = base.get_vocab_size()
+    a, b = base.encode(" é").ids
+    reuse = [base.token_to_id("Ġ"), base.token_to_id("Ã©")]
+    tok = build(mode, [[a, b]] if mode == "unicode" else [[a, b, *reuse]])
+    out = [n + 2] if mode == "unicode" else reuse
+    assert tok.vocab_size == n + (3 if mode == "unicode" else 2)
+    assert tok.encode("de la é é") == [n, *out, *out]
+    assert tok.encode("x é") == [n + 1, b]  # learned rule consumes a before coverage can
+    assert tok.decode([n + 1, b]) == "x é"
+    assert [tok.decode([a]), tok.decode([b])] == [" \ufffd", "\ufffd"]
+    assert all("\ufffd" not in tok.decode([i]) for i in out)
+    assert tok.stage1_ids([*out, 5, *out]) == [a, b, 5, a, b]
+    assert tok.stage1_ids([*out, b]) == ([a, b, b] if mode == "unicode" else [*reuse, b])
+    text = " e\u0301<|c5|> é\x00"
+    ids = tok.encode(text)
+    assert all(i >= rai_superbpe.SPECIALS for i in ids)
+    assert tok.decode(ids) == " é<|c5|> é\x00"
+    assert tok.stage1_ids(ids) == base.encode(text).ids
+
+
+def test_unicode_ids_follow_manifest_order(coverage_bundle):
+    base, build = coverage_bundle
+    first = base.get_vocab_size() + 2
+    rows = [base.encode(text).ids for text in ("ș", " é")]
+    assert build("unicode", rows).encode("ș é") == [first, first + 1]
+    assert build("unicode", rows[::-1]).encode("ș é") == [first + 1, first]
+
+
+def test_invalid_coverage_is_rejected(coverage_bundle):
+    base, build = coverage_bundle
+    n = base.get_vocab_size()
+    a, b = base.encode(" é").ids
+    x, y = base.token_to_id("Ġ"), base.token_to_id("Ã©")
+    for mode, rows in (
+        ("other", [[a, b]]),
+        ("unicode", []),
+        ("unicode", [[a, b], [a, b]]),
+        ("reuse", [[a, b, x, y]] * 2),
+        ("unicode", [[a, b, x, y]]),
+        ("reuse", [[a, b]]),
+        ("unicode", [[float(a), b]]),
+        ("unicode", [[a, 5]]),  # control
+        ("reuse", [[a, b, n, y]]),  # stage-2 id
+        ("unicode", [[x, y]]),  # ordinary tokens
+        ("unicode", [[b, b]]),  # still incomplete
+        ("unicode", [base.encode("\ufffd").ids]),  # replacement character
+        ("reuse", [[a, b, a, b]]),  # outputs must each be complete
+        ("reuse", [[a, b, y, x]]),  # outputs change the bytes
+    ):
+        with pytest.raises(ValueError):
+            build(mode, rows)
+    with pytest.raises(ValueError, match="rule count"):
+        build("unicode", [[a, b]], rules=2)
+    with pytest.raises(ValueError, match="rule count"):
+        build("reuse", [[a, b, x, y]], rules=3)
+    with pytest.raises(ValueError, match="manifest says"):
+        build("unicode", [[a, b]], vocab=n + 2)
+    with pytest.raises(ValueError, match="same token"):
+        build("unicode", [[base.token_to_id("Ã"), b]])  # é is already in stage 1
 
 
 def test_bad_rules_are_refused(tmp_path):
