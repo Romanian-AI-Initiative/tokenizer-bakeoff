@@ -97,6 +97,30 @@ make results          # count every ready tokenizer whose counts are stale (JOBS
 make report           # rebuild results/summary.md, metrics.json, the chart and one page per tokenizer from the counts
 ```
 
+### Comparing SuperBPE B profiles
+
+The registry keeps the [12 original fits](https://huggingface.co/XooR/RAI-superBPE-tokenizer/tree/2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663) and [two earlier coverage profiles](https://huggingface.co/XooR/RAI-superBPE-tokenizer/tree/657b5142be022168fb9cb010163883ca323859c1/variants) at their original revisions. The [v1.4.0 default](https://huggingface.co/XooR/RAI-superBPE-tokenizer/tree/1c0b3c328aaf5511ea83e328bd99c0dac30a77ac) has its own entry. All four profiles below share the same 80,000 stage-1 IDs and 16,000 learned SuperBPE merges.
+
+| Tokenizer | Registry name | Vocabulary | What changes after the shared merges |
+| --- | --- | ---: | --- |
+| SuperBPE B | `rai-superbpe-ro65-dh-b` | 96,000 | No further changes |
+| SuperBPE B Reuse | `rai-superbpe-ro65-dh-b-reuse` | 96,000 | Repairs 311 possible fragment pairs using two existing IDs per pair |
+| SuperBPE B Unicode | `rai-superbpe-ro65-dh-b-unicode` | 96,512 | Adds 512 merges that complete split UTF-8 characters |
+| SuperBPE B Unicode + regional | `rai-superbpe-ro65-dh-b-unicode-regional` | 98,304 | Keeps those 512 merges and adds 1,280 Unicode and 512 regional merges |
+
+`ro65` means Romanian sources supplied 65% of the **base training characters**. The final 512 regional merges used a [separate sample of 325 articles across six Wikipedia editions](https://github.com/GeorgeDeac/RAI-superBPE-tokenizer/blob/v1.4.0/docs/training-data.md#regional-pair-training). All 18,304 merges in the v1.4.0 release run in the same second stage.
+
+Compare **byte fallback** as well as token counts. SuperBPE B Reuse changes where tokens split without changing their number. All four profiles preserve the bytes from stage 1, whose normaliser applies NFC and maps Romanian cedillas. Literal control strings count as ordinary text.
+
+After building the corpus, compare the four profiles and generate the report.
+
+```bash
+python -m bakeoff.run --only \
+  rai-superbpe-ro65-dh-b rai-superbpe-ro65-dh-b-reuse \
+  rai-superbpe-ro65-dh-b-unicode rai-superbpe-ro65-dh-b-unicode-regional
+python -m bakeoff.report
+```
+
 ## Adding a tokenizer
 
 Candidates live in [`tokenizers.yaml`](tokenizers.yaml). Add yours with a pull request: one entry, no code. For example:
@@ -113,7 +137,11 @@ Candidates live in [`tokenizers.yaml`](tokenizers.yaml). Add yours with a pull r
     notes: What it is and how it was trained.
 ```
 
-A `tokenizer.json` or SentencePiece file can also come from a URL (pinned with `sha256`) or from a file in a Hub repo or Space (`repo`, `filename`, `revision`). Every source must be pinned, so each result can be traced to the exact tokenizer files. A format none of the kinds can load gets a small adapter in `bakeoff/custom/` (see `utf8_bytes.py`). Three exist already: `tiktoken_pickle.py` reads a nanochat `tokenizer.pkl` without running any code from the file, `roen_entity.py` runs Kamvia's clitic units from a pinned, hash-checked `clitics.py`, and `rai_superbpe.py` runs George Deac's two-stage SuperBPE (a `tokenizer.json` plus cross-word merge rules) with a re-implementation of its second stage, so no code from that repo runs. On pax's held-out documents it gives exactly the token counts published for all 12 variants, as do our adapters for `rai-bpe-*`, `neurograf-80k`, `qwen3`, `mistral-nemo` and `gemma-2`. `make verify-registry` also checks that every `hf` entry gives the same tokens as the tokenizer files in its own snapshot: transformers 5 rebuilds some tokenizers from their class rather than loading `tokenizer.json` as it is, which changed LLMic's count by +54%, umT5's by −6.6% and Salamandra's by +1.4%. Those three load their original file instead (`tokenizer.json` or the SentencePiece model). Run `make check` and `make verify-registry` before opening the PR.
+A `tokenizer.json` or SentencePiece file can also come from a URL (pinned with `sha256`) or from a file in a Hub repo or Space (`repo`, `filename`, `revision`). Every source must be pinned, so each result can be traced to the exact tokenizer files. A format none of the kinds can load gets a small adapter in `bakeoff/custom/` (see `utf8_bytes.py`).
+
+`tiktoken_pickle.py` reads a nanochat `tokenizer.pkl` without running any code from the file. `roen_entity.py` runs Kamvia's clitic units from a pinned, hash-checked `clitics.py`. [`rai_superbpe.py`](bakeoff/custom/rai_superbpe.py) loads only `stage1.json`, `rules.tsv` and `manifest.json`, checks each hash and runs the second stage locally. On pax's held-out documents it gives exactly the token counts published for the 12 original fits, as do our adapters for `rai-bpe-*`, `neurograf-80k`, `qwen3`, `mistral-nemo` and `gemma-2`.
+
+`make verify-registry` also checks that every `hf` entry gives the same tokens as the tokenizer files in its own snapshot. Transformers 5 rebuilds some tokenizers from their class rather than loading `tokenizer.json` as it is, which changed LLMic's count by +54%, umT5's by −6.6% and Salamandra's by +1.4%. Those three load their original file instead (`tokenizer.json` or the SentencePiece model). Run `make check` and `make verify-registry` before opening the PR.
 
 Gated models (Llama 3, Gemma 3, EuroLLM-9B) run only when asked for, with a Hugging Face token and their licences accepted.
 
@@ -150,7 +178,7 @@ This harness reuses and builds on earlier RAI work:
 - **Leonard Hrihoreanu**: the RAI source register (`rai-data-sources`), whose IDs each source cites.
 - **pixel_core**: FLORES-200 RO/EN parity framing.
 - **Kamvia** ([roen](https://github.com/Kamvia/roen), [rai-lab report](https://github.com/Kamvia/rai-lab/tree/feat/g2-roen-tokenizer/tokenization)): RO–EN tokenizers and benchmark, the clitic-unit code `roen_entity.py` runs, and most of the candidate list.
-- **George Deac** ([RAI SuperBPE](https://github.com/GeorgeDeac/RAI-superBPE-tokenizer)): the 12 two-stage SuperBPE tokenizers; `rai_superbpe.py` re-implements their second stage from `runtime.py` (Apache-2.0), and their published counts on pax's held-out set cross-check our adapters.
+- **George Deac** ([RAI SuperBPE](https://github.com/GeorgeDeac/RAI-superBPE-tokenizer)) contributed the 12 original two-stage SuperBPE fits, SuperBPE B Reuse, SuperBPE B Unicode and SuperBPE B Unicode + regional. `rai_superbpe.py` re-implements the second stage and UTF-8 coverage rules from `runtime.py` (Apache-2.0).
 - **Neurograf v1** ([arXiv 2610.13134](https://arxiv.org/abs/2610.13134), §3): chars/token methodology and the Romanian byte premium.
 
 ## Licence

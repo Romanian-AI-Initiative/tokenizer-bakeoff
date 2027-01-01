@@ -53,6 +53,46 @@ def test_committed_reference_tokenizer_loads_offline():
     assert tok.vocab_size == r.get("utf8-bytes")["vocab_size"]
 
 
+def test_superbpe_coverage_profiles_keep_the_original_b_fit():
+    r = reg.load_registry()
+    name = "rai-superbpe-ro65-dh-b"
+    original = r.get(name)["options"]
+    assert original["revision"] == "2353d3d8527d4c0ed7d4f6f5e85eaa78da1bf663"
+    assert "subfolder" not in original
+    manifests = {original["sha256"]["manifest.json"]}
+    for mode, size in (("unicode", 96512), ("reuse", 96000)):
+        entry = r.get(f"{name}-{mode}")
+        assert entry["status"] == "ready" and entry["vocab_size"] == size
+        assert entry["entrypoint"] == "bakeoff.custom.rai_superbpe:load"
+        opts = entry["options"]
+        assert opts["repo"] == original["repo"]
+        assert opts["revision"] == "657b5142be022168fb9cb010163883ca323859c1"
+        assert opts["subfolder"] == f"variants/ro65-digits-hyphens-b-{mode}"
+        for filename in ("stage1.json", "rules.tsv"):
+            assert opts["sha256"][filename] == original["sha256"][filename]
+        assert reg.SHA256_RE.fullmatch(opts["sha256"]["manifest.json"])
+        manifests.add(opts["sha256"]["manifest.json"])
+    assert len(manifests) == 3
+
+
+def test_superbpe_unicode_regional_pins_the_v14_root():
+    r = reg.load_registry()
+    name = "rai-superbpe-ro65-dh-b"
+    original = r.get(name)["options"]
+    entry = r.get(f"{name}-unicode-regional")
+    assert entry["status"] == "ready" and entry["vocab_size"] == 98_304
+    assert entry["entrypoint"] == "bakeoff.custom.rai_superbpe:load"
+    opts = entry["options"]
+    assert opts["repo"] == original["repo"]
+    assert opts["revision"] == "1c0b3c328aaf5511ea83e328bd99c0dac30a77ac"
+    assert "subfolder" not in opts
+    hashes = opts["sha256"]
+    assert hashes["stage1.json"] == original["sha256"]["stage1.json"]
+    for filename in ("rules.tsv", "manifest.json"):
+        assert reg.SHA256_RE.fullmatch(hashes[filename])
+        assert hashes[filename] != original["sha256"][filename]
+
+
 def test_cli_validates(tmp_path, capsys):
     assert reg.main([]) == 0
     assert "tokenizers (" in capsys.readouterr().out
