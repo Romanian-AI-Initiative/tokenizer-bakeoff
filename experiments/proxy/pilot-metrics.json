@@ -1,0 +1,245 @@
+{
+  "torch": "2.8.0",
+  "config": {
+    "data": "experiments/proxy/data",
+    "vocab_size": 1024,
+    "width": 128,
+    "layers": 4,
+    "heads": 4,
+    "context": 128,
+    "batch": 8,
+    "steps": 240,
+    "lr": 0.002,
+    "threads": 4,
+    "device": "cpu",
+    "seeds": [
+      12,
+      42
+    ]
+  },
+  "hashes": {
+    "train.jsonl": "dfa8d6938617eeceb99251693891c5ac4d9f137671c16e175944c217a19ca448",
+    "eval.jsonl": "486777466c84fffaf924d3353509c31ba48e0f56974ee48fc251692b76c04b18",
+    "terms.json": "c03387bc6459c051904be7d8fbfe8ae23bb16cee2c35965f268a79b74457c1ab"
+  },
+  "reserved_vocabulary_size": 1031,
+  "added_terms": [
+    "convertizorul",
+    "traductorul",
+    "termocuplul",
+    "electroventilul",
+    "debitmetrul",
+    "accelerometrul",
+    "excentricitatea"
+  ],
+  "results": [
+    {
+      "seed": 12,
+      "variant": "base",
+      "parameters": 941696,
+      "training_bytes": 195583,
+      "training_tokens": 71545,
+      "padded_training_positions": 245760,
+      "eval": {
+        "books": {
+          "nll_nats": 16684.773315429688,
+          "bytes": 5548,
+          "tokens": 2746,
+          "examples": 48,
+          "bits_per_byte": 4.338687765055321
+        },
+        "forums": {
+          "nll_nats": 17267.579681396484,
+          "bytes": 5503,
+          "tokens": 2833,
+          "examples": 48,
+          "bits_per_byte": 4.526958309014307
+        },
+        "legal": {
+          "nll_nats": 20237.275909423828,
+          "bytes": 5367,
+          "tokens": 3084,
+          "examples": 48,
+          "bits_per_byte": 5.439951107812083
+        },
+        "news": {
+          "nll_nats": 16110.240661621094,
+          "bytes": 5563,
+          "tokens": 2625,
+          "examples": 48,
+          "bits_per_byte": 4.177991067777905
+        },
+        "wiki": {
+          "nll_nats": 14341.562545776367,
+          "bytes": 5450,
+          "tokens": 2320,
+          "examples": 48,
+          "bits_per_byte": 3.7964222318147636
+        },
+        "technical": {
+          "nll_nats": 2381.7114868164062,
+          "bytes": 842,
+          "tokens": 404,
+          "examples": 12,
+          "bits_per_byte": 4.080859086530058
+        }
+      }
+    },
+    {
+      "seed": 12,
+      "variant": "expanded",
+      "parameters": 941696,
+      "training_bytes": 195583,
+      "training_tokens": 68678,
+      "padded_training_positions": 245760,
+      "eval": {
+        "books": {
+          "nll_nats": 16544.19110107422,
+          "bytes": 5548,
+          "tokens": 2746,
+          "examples": 48,
+          "bits_per_byte": 4.302130940345908
+        },
+        "forums": {
+          "nll_nats": 17163.541778564453,
+          "bytes": 5503,
+          "tokens": 2833,
+          "examples": 48,
+          "bits_per_byte": 4.499683192445116
+        },
+        "legal": {
+          "nll_nats": 20561.530670166016,
+          "bytes": 5367,
+          "tokens": 3084,
+          "examples": 48,
+          "bits_per_byte": 5.527113532874014
+        },
+        "news": {
+          "nll_nats": 15928.257446289062,
+          "bytes": 5563,
+          "tokens": 2625,
+          "examples": 48,
+          "bits_per_byte": 4.1307959783864705
+        },
+        "wiki": {
+          "nll_nats": 14161.846969604492,
+          "bytes": 5450,
+          "tokens": 2320,
+          "examples": 48,
+          "bits_per_byte": 3.748848879426935
+        },
+        "technical": {
+          "nll_nats": 1900.0682830810547,
+          "bytes": 842,
+          "tokens": 328,
+          "examples": 12,
+          "bits_per_byte": 3.2556046191822383
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "base",
+      "parameters": 941696,
+      "training_bytes": 196748,
+      "training_tokens": 71295,
+      "padded_training_positions": 245760,
+      "eval": {
+        "books": {
+          "nll_nats": 17245.689239501953,
+          "bytes": 5548,
+          "tokens": 2746,
+          "examples": 48,
+          "bits_per_byte": 4.484547646456674
+        },
+        "forums": {
+          "nll_nats": 17735.490203857422,
+          "bytes": 5503,
+          "tokens": 2833,
+          "examples": 48,
+          "bits_per_byte": 4.649628160065399
+        },
+        "legal": {
+          "nll_nats": 20880.07293701172,
+          "bytes": 5367,
+          "tokens": 3084,
+          "examples": 48,
+          "bits_per_byte": 5.612740391210483
+        },
+        "news": {
+          "nll_nats": 16567.08285522461,
+          "bytes": 5563,
+          "tokens": 2625,
+          "examples": 48,
+          "bits_per_byte": 4.296467423553678
+        },
+        "wiki": {
+          "nll_nats": 14794.704879760742,
+          "bytes": 5450,
+          "tokens": 2320,
+          "examples": 48,
+          "bits_per_byte": 3.9163756626507467
+        },
+        "technical": {
+          "nll_nats": 2420.6497192382812,
+          "bytes": 842,
+          "tokens": 404,
+          "examples": 12,
+          "bits_per_byte": 4.147576420040772
+        }
+      }
+    },
+    {
+      "seed": 42,
+      "variant": "expanded",
+      "parameters": 941696,
+      "training_bytes": 196748,
+      "training_tokens": 68465,
+      "padded_training_positions": 245760,
+      "eval": {
+        "books": {
+          "nll_nats": 16668.138671875,
+          "bytes": 5548,
+          "tokens": 2746,
+          "examples": 48,
+          "bits_per_byte": 4.334362112971092
+        },
+        "forums": {
+          "nll_nats": 17362.865661621094,
+          "bytes": 5503,
+          "tokens": 2833,
+          "examples": 48,
+          "bits_per_byte": 4.551938976129751
+        },
+        "legal": {
+          "nll_nats": 20608.270568847656,
+          "bytes": 5367,
+          "tokens": 3084,
+          "examples": 48,
+          "bits_per_byte": 5.539677613373298
+        },
+        "news": {
+          "nll_nats": 16025.828735351562,
+          "bytes": 5563,
+          "tokens": 2625,
+          "examples": 48,
+          "bits_per_byte": 4.156099881831304
+        },
+        "wiki": {
+          "nll_nats": 14191.463424682617,
+          "bytes": 5450,
+          "tokens": 2320,
+          "examples": 48,
+          "bits_per_byte": 3.7566887900452692
+        },
+        "technical": {
+          "nll_nats": 1932.5282287597656,
+          "bytes": 842,
+          "tokens": 328,
+          "examples": 12,
+          "bits_per_byte": 3.3112219620067056
+        }
+      }
+    }
+  ]
+}
