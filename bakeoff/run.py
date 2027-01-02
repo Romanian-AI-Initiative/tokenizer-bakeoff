@@ -35,6 +35,7 @@ from typing import Any
 from bakeoff import flores, metrics
 from bakeoff.normalize import normalize
 from bakeoff.registry import DEFAULT_PATH, load_registry
+from bakeoff.words import count_words
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"
 
@@ -132,6 +133,7 @@ def run(
             "pairs_sha256": flores.pairs_sha256(pairs),
             "ids": [p[0] for p in pairs],
             "ro_chars": [len(normalize(p[1])) for p in pairs],
+            "ro_words": [count_words(normalize(ro)) for _, ro, _ in pairs],
             "en_chars": [len(p[2]) for p in pairs],
             "ro_bytes": [len(normalize(p[1]).encode("utf-8")) for p in pairs],
             "en_bytes": [len(p[2].encode("utf-8")) for p in pairs],
