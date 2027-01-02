@@ -224,6 +224,7 @@ def derive(corpus: Corpus, row: Row, baselines: dict[str, Row]) -> dict[str, Any
             "parity": fb.ratio(row.flores["ro"], row.flores["en"]).micro,
             "ro_chars_per_token": fb.ratio(fp["ro_chars"], row.flores["ro"]).micro,
             "en_chars_per_token": fb.ratio(fp["en_chars"], row.flores["en"]).micro,
+            "ro_tokens_per_word": fb.ratio(row.flores["ro"], fp["ro_words"]).micro,
         }
     return m
 
@@ -403,6 +404,7 @@ def summary(corpus: Corpus, rows: list[Row], reg: Registry, warnings: list[str])
         hdr.append(f"Fewer tokens than {base}")
     if has_flores:
         hdr.append("RO/EN")
+        hdr.append("FLORES RO tokens/word")
     hdr += ["Lossless", "ş = ș", "Stripped", "Embeddings, 100M model"]
     body = []
     for r in rows:
@@ -419,6 +421,7 @@ def summary(corpus: Corpus, rows: list[Row], reg: Registry, warnings: list[str])
             cells.append(ci(m["vs"][base].macro, "signed", 1) if base in m["vs"] else "—")
         if has_flores:
             cells.append(ci(m["flores"]["parity"], d=3) if m["flores"] else "—")
+            cells.append(ci(m["flores"]["ro_tokens_per_word"], d=3) if m["flores"] else "—")
         cells += [
             share(m["lossless"].micro.value),
             share(m["cedilla_same"].macro.value),
@@ -444,6 +447,7 @@ def summary(corpus: Corpus, rows: list[Row], reg: Registry, warnings: list[str])
             "**RO/EN**: tokens for the Romanian side of FLORES+ devtest ÷ tokens for the English side (1.0: "
             "Romanian costs what English does)."
         )
+        notes.append("**FLORES RO tokens/word**: tokens per word on the Romanian side of FLORES+ devtest.")
     notes += [
         "**Lossless**: share of documents that `decode(encode(text))` gives back, up to NFC and ş/ș. "
         "**ş = ș**: share of word occurrences with ș/ț that get the same tokens when written ş/ţ, with no "
@@ -785,6 +789,7 @@ def page(corpus: Corpus, r: Row, base: str | None) -> str:
         fl = m["flores"]
         head += [
             [f"RO/EN parity (FLORES+ devtest, {fl['pairs']:,} pairs)", ci(fl["parity"], d=3)],
+            ["Tokens per word, FLORES+ Romanian", ci(fl["ro_tokens_per_word"], d=3)],
             ["Characters per token, FLORES+ Romanian", ci(fl["ro_chars_per_token"])],
             ["Characters per token, FLORES+ English", ci(fl["en_chars_per_token"])],
         ]

@@ -53,11 +53,12 @@ def test_writes_every_output(built):
     results, _ = built
     text = (results / "summary.md").read_text()
     assert "## Leaderboard" in text and "[bpe](bpe/README.md)" in text
-    assert "Fewer tokens than bytes" in text and "RO/EN" in text
+    assert "Fewer tokens than bytes" in text and "RO/EN" in text and "FLORES RO tokens/word" in text
     assert "later (gated" in text  # not counted, and said so
     assert "mit*" in text  # a licence with a caveat is flagged
     page = (results / "bpe" / "README.md").read_text()
-    assert page.startswith("# bpe") and "A test tokenizer." in page and "RO/EN parity" in page
+    assert page.startswith("# bpe") and "A test tokenizer." in page
+    assert "RO/EN parity" in page and "Tokens per word, FLORES+ Romanian" in page
     assert "Fewer tokens than bytes" in page
     assert "Fewer tokens than" not in (results / "bytes" / "README.md").read_text()  # not against itself
     m = json.loads((results / "metrics.json").read_text())
@@ -86,6 +87,12 @@ def test_utf8_bytes_round_trip_and_ratios(built):
     assert t["flores"]["parity"][0] == pytest.approx(
         sum(len(p[1].replace("Ţ", "Ț").encode()) for p in PAIRS) / sum(len(p[2]) for p in PAIRS), abs=1e-6
     )
+    prof_fl = prof["flores"]
+    assert prof_fl["ro_words"] == [4, 2]  # "Ţara mea are munți.", "Bună ziua"
+    fl = runner.load_gz(results / "bytes" / "flores.json.gz")
+    assert sum(fl["ro"]) == 31  # pt utf8-bytes 1token = 1 byte UTF-8
+    est = t["flores"]["ro_tokens_per_word"]
+    assert est[0] == pytest.approx(31 / 6, abs=1e-6) and est[1] <= est[0] <= est[2]
 
 
 def test_missing_counts_are_an_error_not_a_crash(tmp_path, capsys):
